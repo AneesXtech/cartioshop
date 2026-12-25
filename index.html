@@ -2045,7 +2045,7 @@ function workshop(name) {
       ${at(27, -138, `<g class="arm"><g class="jit"><path d="M4 6 32 40 74 34" fill="none" stroke="#a96f49" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M77 14h34l6 5v7l-6 5H77q-4 0-4-4v-9q0-4 4-4Z" fill="#cdd5e1"/><path d="M80 14h12v17H80Z" fill="#b5562a"/><path d="M80 29h11l-3 21H77Z" fill="#33425f"/><path d="M72 49h20v8H72Z" fill="#e0503a"/><path d="M117 19.500h12v6h-12Z" fill="#7f8fa8"/><path d="M0 0 28 32" stroke="#c9d2df" stroke-width="15" stroke-linecap="round"/><path d="M28 32 80 38" stroke="#c4875e" stroke-width="10.500" stroke-linecap="round"/><path d="M77 31q9-2 11 5t-3 11h-9q-5-8 1-16Z" fill="#17233a"/></g></g>`)}</g>`);
 
   return `<div class="bay"><div class="bay-sign">${LOGO(44)}<div><b>${esc(name)}</b><span>Parts, bills and stock in one place.</span></div></div>
-    <svg class="bay-art" viewBox="0 0 720 470" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A mechanic tightens the wheel of a car on a lift">
+    <svg class="bay-art" viewBox="0 0 720 436" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A mechanic tightens the wheel of a car on a lift">
       <defs><linearGradient id="lampLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc670" stop-opacity=".3"/><stop offset="1" stop-color="#ffc670" stop-opacity="0"/></linearGradient><linearGradient id="beamLight"><stop stop-color="#ffd98a" stop-opacity=".66"/><stop offset=".55" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
       ${at(0, 418, `${wall}${night}${lamp}${floor}${lift}<g class="roll"><ellipse class="shade" cx="386" cy="5" rx="226" ry="7" fill="#05080f"/><g class="up">${car}</g></g>${mechanic}`)}</svg></div>`;
 }
@@ -2076,7 +2076,7 @@ function newCode() {                                   // no 0/O or 1/I/L, so it
 }
 async function makeLogin(user, pass) {
   const salt = newSalt(), codeSalt = newSalt(), code = newCode();
-  const next = { user, salt, hash: await hashText(pass, salt), codeSalt, codeHash: await hashText(cleanCode(code), codeSalt), fails: 0, until: 0, changedAt: Date.now() };
+  const next = { v: 2, user, salt, hash: await hashText(pass, salt), codeSalt, codeHash: await hashText(cleanCode(code), codeSalt), fails: 0, until: 0, changedAt: Date.now() };
   await authStore.put(next); auth = next;
   return code;
 }
@@ -2149,8 +2149,8 @@ async function gate() {
   await store.open();
   try { auth = await authStore.get() || null; } catch (e) { blockScreen('The shop could not be opened', 'The saved records could not be read. Close every browser window, then open the shop again.', 'Try again'); $('#take-over').onclick = () => location.reload(); return new Promise(() => {}); }
   if (!canHash()) { if (!auth) return; blockScreen('Please update your browser', 'This browser is too old to check your password. Open the shop in a new version of Chrome or Edge.', 'Try again'); $('#take-over').onclick = () => location.reload(); return new Promise(() => {}); }
-  if (auth && sessionStorage.getItem(SESSION) === auth.salt) return;       // a refresh in the same tab stays logged in
-  if (!auth) { await makeLogin('admin', 'admin'); auth.first = true; await authStore.put(auth); }   // first opening on this device; Settings asks for a better one
+  if (!auth || auth.v !== 2) { await makeLogin('admin', 'admin'); auth.first = true; await authStore.put(auth); }   // first opening, or a login from an earlier version; the records are not touched
+  if (sessionStorage.getItem(SESSION) === auth.salt) return;       // a refresh in the same tab stays logged in
   let brand = ''; try { brand = store.db && (await store.get('s:settings') || {}).brand; } catch (e) { /* the default name is used */ }
   await authScreen('login', brand || 'Cartio Shop');
 }
