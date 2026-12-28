@@ -62,6 +62,12 @@ h1,h2,.wide{font-stretch:114%}
 .btn-danger{background:#a3271d;color:#fff}.btn-danger:hover:not(:disabled){background:#841d15}
 .btn-sm{height:32px;padding:0 11px;font-size:13px;border-radius:6px}
 .btn-lg{height:48px;font-size:16px}
+.theme-sw{position:relative;display:inline-flex;align-items:center;justify-content:space-between;width:58px;height:30px;padding:0 7px;border-radius:15px;background:var(--mutebg);border:1px solid var(--edge);color:var(--ink2);flex:none;cursor:pointer}
+.theme-sw:hover{border-color:var(--ink2)}.theme-sw svg{position:relative;z-index:1;width:14px;height:14px}
+.theme-sw i{position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(10,18,32,.35);transition:transform .22s ease}
+.theme-sw svg:first-of-type,[data-theme=dark] .theme-sw svg:last-of-type{color:var(--accent)}[data-theme=dark] .theme-sw svg:first-of-type{color:var(--ink2)}[data-theme=dark] .theme-sw i{transform:translateX(28px);background:var(--night)}
+.login .theme-sw{position:absolute;z-index:2;top:20px;right:22px}
+#gsearch{text-overflow:ellipsis}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:7px;color:var(--ink2);cursor:pointer;flex:none}
 .icon-btn:hover{background:var(--mutebg);color:var(--ink)}
 .icon-btn.danger:hover{background:var(--badbg);color:var(--bad)}
@@ -111,7 +117,7 @@ summary.card-head{cursor:pointer;list-style:none}summary.card-head::-webkit-deta
 .panel .cell:hover{background:var(--night2)}
 .panel small{font-size:13px;color:#a7b3c7}
 @media (max-width:1180px){.panel{grid-template-columns:1fr}.panel .cells{border-left:0;border-top:1px solid #2a3851}.panel .cell:last-child{border-radius:0 0 12px 0}}
-@media (max-width:640px){.panel .cells{grid-template-columns:1fr 1fr}.panel .cell{padding:16px 18px}.panel .cell:nth-child(3){border-left:0}.panel .cell:nth-child(n+3){border-top:1px solid #2a3851}}
+@media (max-width:640px){.panel .cells{grid-template-columns:1fr 1fr}.panel .cell{padding:16px 14px}.panel .cell>span{font-size:clamp(17px,4.900vw,22px);white-space:nowrap}.panel .cell:nth-child(3){border-left:0}.panel .cell:nth-child(n+3){border-top:1px solid #2a3851}}
 
 /* ---------- Counter ---------- */
 .pos{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100%}
@@ -202,6 +208,10 @@ summary.card-head{cursor:pointer;list-style:none}summary.card-head::-webkit-deta
 .slip .r{text-align:right;overflow-wrap:normal}
 .slip img{max-width:38mm;max-height:18mm;margin:0 auto 4px;display:block;filter:grayscale(1) contrast(1.3)}
 .slip .sub{padding-left:10px;font-size:11px}
+.lab{box-sizing:border-box;width:70mm;height:37mm;padding:2mm 4mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Archivo,"Segoe UI",Arial,sans-serif;font-size:11px;line-height:1.2;color:#000}
+.lab .shop{font-size:10px}.lab .nm{font-weight:700;font-size:12px;max-height:2.4em;overflow:hidden}.lab .pr{font-weight:750;font-size:17px;line-height:1.25}.lab svg{flex:none;margin-top:1mm}.lab .cd{font-size:11px;letter-spacing:.08em}
+.slip .lab{width:72mm;height:auto;padding:3mm 0;border-bottom:1px dashed #000}.slip .lab:last-child{border:0}
+.sheet{width:210mm;height:296mm;display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm;break-after:page}.sheet:last-child{break-after:auto}
 .a4{width:210mm;border-collapse:collapse;font-family:Archivo,"Segoe UI",Arial,sans-serif;font-size:12px;line-height:1.45;color:#131a26}
 .a4>thead>tr>td,.a4>tfoot>tr>td{height:12mm;padding:0}
 .a4>tbody>tr>td{padding:0 14mm;vertical-align:top}
@@ -256,6 +266,7 @@ summary.card-head{cursor:pointer;list-style:none}summary.card-head::-webkit-deta
       </div>
       <div class="flex-1 hidden md:block"></div>
       <div id="clock" class="hidden xl:block text-right leading-tight num text-[13px] mr-1"></div>
+      <span id="theme-slot" class="flex-none flex"></span>
       <button class="btn btn-line hidden md:inline-flex" data-act="ui.cost"></button>
       <button class="btn btn-cta !px-3" data-act="pos.new" aria-label="New bill"><span data-ic="plus"></span><span class="hidden sm:inline">New bill</span></button>
     </header>
@@ -275,7 +286,7 @@ summary.card-head{cursor:pointer;list-style:none}summary.card-head::-webkit-deta
 <script>
 'use strict';
 /* Icon outlines from Lucide (ISC licence), stored here so the shop works without internet */
-const ICONS = {"lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","log-out":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","receipt":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","receipt-text":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","package-plus":"<path d=\"M16 16h6\"/><path d=\"M19 13v6\"/><path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\"/><path d=\"m7.5 4.27 9 5.15\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","minus":"<path d=\"M5 12h14\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","message-circle":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","file-spreadsheet":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","edit":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","type":"<polyline points=\"4 7 4 4 20 4 20 7\"/><line x1=\"9\" x2=\"15\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"12\" y1=\"4\" y2=\"20\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","file":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"};
+const ICONS = {"lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","log-out":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\"/>","menu":"<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>","search":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","receipt":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 17.5v-11\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","phone":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>","message-circle":"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","receipt-text":"<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M13 16H8\"/>","package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","truck":"<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","package-plus":"<path d=\"M16 16h6\"/><path d=\"M19 13v6\"/><path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\"/><path d=\"m7.5 4.27 9 5.15\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\"/>","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>","minus":"<path d=\"M5 12h14\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","printer":"<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","split":"<path d=\"M16 3h5v5\"/><path d=\"M8 3H3v5\"/><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\"/><path d=\"m15 9 6-6\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","file-spreadsheet":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","edit":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","type":"<polyline points=\"4 7 4 4 20 4 20 7\"/><line x1=\"9\" x2=\"15\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"12\" y1=\"4\" y2=\"20\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","file":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>"};
 
 /* ================================================================
    1. HELPERS: DOM, numbers, dates
@@ -339,9 +350,12 @@ const digits = s => String(s ?? '').replace(/\D/g, '');
 
 /* WhatsApp opens with the message typed in; the shop still presses send */
 const waNumber = ph => { let d = digits(ph); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '92' + d.slice(1); return d.length >= 11 ? d : ''; };
+/* The example people have made-up numbers, which could belong to a stranger, so those are never called or messaged */
+const madeUp = ph => state.settings.sample && /^03(21|33)-0000\d{3}$/.test(ph) && (toast('This is an example number, so nothing was opened. Try it with your own number.', 'warn'), true);
+function callPhone(ph) { if (!madeUp(ph)) window.open('tel:' + String(ph).replace(/[^\d+]/g, ''), '_self'); }
 function whatsapp(ph, text) {
-  const n = waNumber(ph); if (!n) return toast('No valid mobile number is saved for this customer.', 'warn');
-  window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  const n = waNumber(ph); if (!n) return toast('No valid mobile number is saved here.', 'warn');
+  if (!madeUp(ph)) window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 }
 
 /* Replace markup without losing keyboard focus on the control just used */
@@ -424,7 +438,7 @@ async function dailySnapshot() {
 const emptyState = () => ({
   schema: SCHEMA,
   settings: {
-    brand: 'Cartio Shop', oldKept: false, logo: '', phone: '', address: '', ntn: '', strn: '', gst: 0, currency: 'Rs.', setup: false, sample: false, hideCost: false, lastBackup: 0,
+    brand: 'Cartio Shop', examples: 0, logo: '', phone: '', address: '', ntn: '', strn: '', gst: 0, currency: 'Rs.', setup: false, sample: false, hideCost: false, lastBackup: 0,
     receiptHeader: '', receiptFooter: 'Thank you for choosing us.', a4Header: 'Auto parts',
     a4Terms: 'Please check your parts before leaving.\nKeep this invoice for any return or warranty claim.'
   },
@@ -798,21 +812,94 @@ const CATALOGUE = [
   ['CAR-005', 'Rubber Floor Mats (set)', '', 'Accessories & Care', 'Universal', 'set', 'E4', 1900, 2900, 2400, 9, 3],
   ['CAR-006', 'Car Perfume', '', 'Accessories & Care', 'Universal', 'pcs', 'E2', 280, 550, 400, 28, 8],
   ['CAR-007', 'Phone Holder', '', 'Accessories & Care', 'Universal', 'pcs', 'E2', 350, 700, 500, 16, 5],
-  ['CAR-008', 'Tyre Inflator 12V', '', 'Accessories & Care', 'Universal 12V', 'pcs', 'E4', 2600, 3800, 3200, 5, 2, '1 month']
+  ['CAR-008', 'Tyre Inflator 12V', '', 'Accessories & Care', 'Universal 12V', 'pcs', 'E4', 2600, 3800, 3200, 5, 2, '1 month'],
+  ['OIL-009', 'Engine Oil 0W-20 Synthetic 4L', 'Kixx', 'Oils & Fluids', 'Alto 660cc, Yaris, hybrid cars', 'pcs', 'A1', 9800, 11500, 10700, 14, 5],
+  ['OIL-010', 'Engine Oil 5W-30 Synthetic 3L', 'Kixx', 'Oils & Fluids', 'Alto, Cultus, Wagon R', 'pcs', 'A1', 7000, 8300, 7650, 20, 6],
+  ['OIL-011', 'CVT Fluid 4L', '', 'Oils & Fluids', 'CVT automatic', 'pcs', 'A2', 9200, 11000, 10100, 8, 3],
+  ['FLU-007', 'Radiator Coolant Ready Mix 4L', '', 'Oils & Fluids', 'Universal', 'pcs', 'A2', 1450, 2100, 1750, 16, 5],
+  ['FLU-008', 'Brake Cleaner Spray 500ml', '', 'Oils & Fluids', 'Universal', 'pcs', 'A2', 560, 900, 720, 22, 6],
+  ['FLU-009', 'Fuel Injector Cleaner 300ml', '', 'Oils & Fluids', 'Universal petrol', 'pcs', 'A2', 640, 1000, 800, 20, 6],
+  ['FLT-013', 'Oil Filter Kia / Hyundai', 'Guard', 'Filters', 'Sportage, Tucson, Elantra', 'pcs', 'B1', 620, 950, 770, 18, 6],
+  ['FLT-014', 'Air Filter Sportage', '', 'Filters', 'Sportage', 'pcs', 'B2', 1250, 1900, 1550, 8, 3],
+  ['FLT-015', 'Air Filter Yaris', 'Guard', 'Filters', 'Yaris', 'pcs', 'B2', 850, 1300, 1060, 12, 4],
+  ['FLT-016', 'Air Filter Mehran', 'Guard', 'Filters', 'Mehran', 'pcs', 'B2', 260, 480, 360, 24, 8],
+  ['FLT-017', 'Fuel Filter Cultus', '', 'Filters', 'Cultus', 'pcs', 'B3', 380, 650, 500, 14, 5],
+  ['FLT-018', 'Oil Filter Hilux / Revo', 'Guard', 'Filters', 'Hilux, Revo', 'pcs', 'B1', 950, 1450, 1200, 12, 4],
+  ['BRK-010', 'Front Brake Pads Yaris', 'MK', 'Brakes', 'Yaris', 'set', 'C1', 3300, 4650, 3950, 8, 3, '3 months'],
+  ['BRK-011', 'Front Brake Pads Sportage / Tucson', '', 'Brakes', 'Sportage, Tucson', 'set', 'C1', 5200, 7200, 6200, 4, 2, '3 months'],
+  ['BRK-012', 'Rear Brake Wheel Cylinder Suzuki', '', 'Brakes', 'Mehran, Cultus, Alto', 'pcs', 'C2', 520, 900, 700, 14, 5],
+  ['BRK-013', 'Brake Disc Rotor Civic', '', 'Brakes', 'Civic', 'pcs', 'C2', 6100, 8400, 7200, 4, 2],
+  ['BRK-014', 'Brake Caliper Repair Kit', '', 'Brakes', 'Corolla, Civic, City', 'set', 'C2', 450, 800, 620, 12, 4],
+  ['IGN-006', 'Spark Plug Alto 660cc', 'NGK', 'Ignition', 'Alto 660cc', 'pcs', 'C3', 780, 1150, 950, 24, 8],
+  ['IGN-007', 'Ignition Coil Alto / Wagon R', '', 'Ignition', 'Alto, Wagon R', 'pcs', 'C3', 4300, 6000, 5200, 5, 2, '1 month'],
+  ['IGN-008', 'Ignition Switch Mehran', '', 'Ignition', 'Mehran', 'pcs', 'C3', 850, 1400, 1100, 6, 2],
+  ['BAT-004', 'Car Battery 12V 35Ah', 'AGS', 'Battery & Electrical', 'Alto 660cc, small Japanese cars', 'pcs', 'F1', 12200, 14500, 13400, 5, 2, '6 months'],
+  ['BAT-005', 'Battery 12V 100Ah', 'Exide', 'Battery & Electrical', 'Hilux, Revo, vans', 'pcs', 'F1', 27500, 32000, 29800, 3, 1, '6 months'],
+  ['ELE-011', 'LED Headlight Bulb H11 (pair)', '', 'Battery & Electrical', 'Corolla, Civic', 'set', 'C4', 2100, 3300, 2700, 12, 4, '3 months'],
+  ['ELE-012', 'LED Parking Bulb T10 (pair)', '', 'Battery & Electrical', 'Universal', 'set', 'C4', 120, 300, 200, 40, 12],
+  ['ELE-013', 'Battery Jump Cables', '', 'Battery & Electrical', 'Universal', 'set', 'F2', 900, 1500, 1200, 10, 3],
+  ['ELE-014', 'Car USB Charger 12V', '', 'Battery & Electrical', 'Universal 12V', 'pcs', 'C4', 380, 750, 550, 20, 6],
+  ['ELE-015', 'Indicator Flasher Relay', '', 'Battery & Electrical', 'Universal 12V', 'pcs', 'C4', 240, 450, 340, 16, 5],
+  ['ELE-016', 'Power Window Switch Corolla', '', 'Battery & Electrical', 'Corolla', 'pcs', 'C4', 2200, 3300, 2750, 4, 2, '1 month'],
+  ['SUS-011', 'Front Shock Absorber Cultus / Wagon R', 'KYB', 'Suspension & Steering', 'Cultus, Wagon R', 'pcs', 'D1', 6200, 8500, 7300, 6, 2, '6 months'],
+  ['SUS-012', 'Lower Ball Joint Suzuki', '555', 'Suspension & Steering', 'Alto, Cultus, Mehran', 'pcs', 'D2', 850, 1350, 1080, 12, 4],
+  ['SUS-013', 'Tie Rod End Suzuki', '555', 'Suspension & Steering', 'Alto, Cultus, Mehran', 'pcs', 'D2', 780, 1250, 1000, 12, 4],
+  ['SUS-014', 'Tie Rod End Honda', '555', 'Suspension & Steering', 'Civic, City', 'pcs', 'D2', 1450, 2150, 1780, 10, 4],
+  ['SUS-015', 'Wheel Bearing Rear Suzuki', 'NSK', 'Suspension & Steering', 'Mehran, Alto, Cultus', 'pcs', 'D2', 1100, 1700, 1400, 10, 3, '3 months'],
+  ['SUS-016', 'CV Joint Boot Kit', '', 'Suspension & Steering', 'Corolla, City, Cultus', 'set', 'D2', 480, 850, 650, 16, 5],
+  ['SUS-017', 'Steering Rack Boot', '', 'Suspension & Steering', 'Corolla, Civic, City', 'pcs', 'D2', 350, 650, 490, 14, 4],
+  ['BLT-004', 'Fan Belt City', 'Bando', 'Belts & Cooling', 'City', 'pcs', 'D3', 1500, 2250, 1850, 8, 3],
+  ['BLT-005', 'AC Belt Suzuki', 'Bando', 'Belts & Cooling', 'Mehran, Alto, Cultus', 'pcs', 'D3', 620, 1050, 820, 12, 4],
+  ['COO-007', 'Radiator Alto 660cc', '', 'Belts & Cooling', 'Alto 660cc', 'pcs', 'D4', 9500, 12500, 11000, 2, 1, '3 months'],
+  ['COO-008', 'Radiator Hose Lower', '', 'Belts & Cooling', 'Corolla, Yaris', 'pcs', 'D3', 620, 1050, 820, 10, 3],
+  ['COO-009', 'Coolant Reserve Bottle Corolla', '', 'Belts & Cooling', 'Corolla', 'pcs', 'D4', 900, 1500, 1200, 5, 2],
+  ['CLU-004', 'Clutch Plate and Pressure Set Mehran', 'Exedy', 'Clutch', 'Mehran', 'set', 'E1', 5400, 7300, 6350, 4, 2, '3 months'],
+  ['CLU-005', 'Clutch Release Bearing', '', 'Clutch', 'Corolla, City', 'pcs', 'E1', 1300, 2000, 1650, 8, 3],
+  ['CLU-006', 'Clutch Master Cylinder Corolla', '', 'Clutch', 'Corolla', 'pcs', 'E1', 2600, 3800, 3200, 4, 2, '1 month'],
+  ['ENG-006', 'Head Gasket Suzuki', '', 'Engine', 'Mehran, Cultus', 'pcs', 'E3', 1400, 2200, 1800, 6, 2],
+  ['ENG-007', 'Piston Ring Set Mehran', '', 'Engine', 'Mehran', 'set', 'E3', 2400, 3500, 2950, 4, 2],
+  ['ENG-008', 'Crankshaft Oil Seal Front', '', 'Engine', 'Corolla, City', 'pcs', 'E3', 380, 700, 530, 14, 5],
+  ['ENG-009', 'Oil Drain Plug with Washer', '', 'Engine', 'Universal', 'pcs', 'E3', 90, 200, 140, 40, 12],
+  ['TYR-006', 'Tyre 165/65 R14', 'General', 'Tyres', 'Cultus', 'pcs', 'G1', 13900, 16300, 15100, 8, 4],
+  ['TYR-007', 'Tyre 225/60 R17', '', 'Tyres', 'Sportage', 'pcs', 'G2', 29500, 34500, 32000, 4, 2],
+  ['TYR-008', 'Wheel Nut', '', 'Tyres', 'Universal', 'pcs', 'G1', 90, 200, 140, 60, 16],
+  ['WIP-004', 'Wiper Blade 14 inch', '', 'Accessories & Care', 'Universal hook', 'pcs', 'E2', 290, 550, 400, 20, 6],
+  ['WIP-005', 'Wiper Blade 26 inch', '', 'Accessories & Care', 'Universal hook', 'pcs', 'E2', 460, 860, 630, 14, 5],
+  ['CAR-009', 'Steering Wheel Cover', '', 'Accessories & Care', 'Universal', 'pcs', 'E4', 480, 900, 680, 16, 5],
+  ['CAR-010', 'Front Sun Shade', '', 'Accessories & Care', 'Universal', 'pcs', 'E4', 350, 700, 500, 18, 5],
+  ['CAR-011', 'Seat Cover Set', '', 'Accessories & Care', 'Universal 5 seats', 'set', 'E4', 5500, 7800, 6700, 4, 2],
+  ['CAR-012', 'Car Body Cover', '', 'Accessories & Care', 'Universal', 'pcs', 'E4', 2100, 3200, 2650, 6, 2],
+  ['CAR-013', 'Wax Polish 300g', '', 'Accessories & Care', 'Universal', 'pcs', 'E2', 620, 1000, 800, 14, 4],
+  ['CAR-014', 'Scratch Remover 200ml', '', 'Accessories & Care', 'Universal', 'pcs', 'E2', 480, 800, 630, 14, 4],
+  ['CAR-015', 'Tow Rope', '', 'Accessories & Care', 'Universal', 'pcs', 'E4', 650, 1100, 850, 10, 3],
+  ['CAR-016', 'First Aid Kit', '', 'Accessories & Care', 'Universal', 'pcs', 'E4', 700, 1200, 940, 8, 3],
+  ['BOD-001', 'Side Mirror Glass Corolla', '', 'Body & Lights', 'Corolla', 'pcs', 'H1', 650, 1100, 850, 8, 3],
+  ['BOD-002', 'Outer Door Handle Mehran', '', 'Body & Lights', 'Mehran', 'pcs', 'H1', 320, 600, 450, 12, 4],
+  ['BOD-003', 'Headlight Corolla 2014-2017 (one side)', '', 'Body & Lights', 'Corolla', 'pcs', 'H2', 11500, 15000, 13200, 2, 1],
+  ['BOD-004', 'Tail Light Mehran (one side)', '', 'Body & Lights', 'Mehran', 'pcs', 'H2', 780, 1300, 1000, 6, 2],
+  ['BOD-005', 'Fog Light Pair', '', 'Body & Lights', 'Universal', 'set', 'H2', 1900, 2900, 2400, 6, 2],
+  ['BOD-006', 'Bumper Clips (pack of 10)', '', 'Body & Lights', 'Universal', 'pcs', 'H1', 90, 200, 140, 50, 15],
+  ['BOD-007', 'Door Edge Guards (set of 4)', '', 'Body & Lights', 'Universal', 'set', 'H1', 180, 400, 280, 24, 8],
+  ['ACP-001', 'AC Gas R134a Can', '', 'AC Parts', 'Universal R134a', 'pcs', 'H3', 950, 1450, 1200, 24, 8],
+  ['ACP-002', 'AC Compressor Corolla (rebuilt)', '', 'AC Parts', 'Corolla', 'pcs', 'H3', 24000, 31000, 27500, 2, 1, '1 month'],
+  ['ACP-003', 'AC Condenser Suzuki', '', 'AC Parts', 'Cultus, Wagon R', 'pcs', 'H3', 8200, 11200, 9700, 3, 1],
+  ['ACP-004', 'AC Blower Motor', '', 'AC Parts', 'Corolla, City', 'pcs', 'H3', 3900, 5600, 4700, 4, 1],
+  ['ACP-005', 'AC Expansion Valve', '', 'AC Parts', 'Corolla, City', 'pcs', 'H3', 1250, 2000, 1600, 6, 2]
 ];
+const SAMPLE_DAYS = 92, EXAMPLES = 2;   // raise EXAMPLES when the example books change, so shops still on the old ones are offered the new ones
 function loadCatalogue(sample) {
   CATALOGUE.forEach(([sku, name, brand, category, fits, unit, rack, cost, price, trade, qty, min, warranty]) => {
     const p = { ...clone(SHAPES.parts), id: uid('prt'), sku, name, brand, category, fits, unit, ...(sample ? { rack, cost, price, trade, min, warranty: warranty || '' } : {}) };
     state.parts.push(p);
-    if (sample) moveStock({ itemId: p.id, qty, type: 'adjustment', note: 'Opening stock', ref: 'OPENING', ts: addDays(startOfDay(Date.now()), -32) + 9 * 36e5 });
+    if (sample) moveStock({ itemId: p.id, qty, type: 'adjustment', note: 'Opening stock', ref: 'OPENING', ts: addDays(startOfDay(Date.now()), -SAMPLE_DAYS - 1) + 9 * 36e5 });
   });
 }
 const startShop = (settings, starter, float) => { state = emptyState(); Object.assign(state.settings, settings, { setup: true, sample: false }); state.shift.float = num(float); if (starter) loadCatalogue(false); state.cart = newCart(); };
 
-/* Example books: a month of trade, written by the same engine as real sales so every balance ties out */
+/* Example books: three months of trade, written by the same engine as real sales so every balance ties out */
 function sampleShop(settings, float) {
-  state = emptyState(); Object.assign(state.settings, settings, { setup: true, sample: true });
-  const now = Date.now(), today = startOfDay(now), at = (d, h, m = 0) => { const x = new Date(addDays(today, -d)); x.setHours(h, m); return x.getTime(); }, recent = m => Math.max(today + 1000, now - m * 6e4);
+  state = emptyState(); Object.assign(state.settings, settings, { setup: true, sample: true, examples: EXAMPLES });
+  const now = Date.now(), today = startOfDay(now), at = (d, h, m = 0) => { const x = new Date(addDays(today, -d)); x.setHours(h, m); return x.getTime(); }, early = Math.min(1, (now - today) / 18e6), recent = m => now - m * 6e4 * early;   // in the first five hours of a day the bills of today move closer together
   const cashStart = num(float) || 15000;
   state.shift = { openedAt: today, float: cashStart };
   loadCatalogue(true);
@@ -820,52 +907,67 @@ function sampleShop(settings, float) {
   let seed = 4711; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)], some = (a, n) => { const b = [...a], r = []; while (r.length < n && b.length) r.push(b.splice(Math.floor(rnd() * b.length), 1)[0]); return r; };
   const events = [], on = (ts, fn) => events.push([ts, fn]);
 
-  const sup = [['Haji Aslam', 'Aslam Oil Traders'], ['Kamran Sheikh', 'Sheikh Autos Wholesale'], ['Zubair Khan', 'Khan Battery House']].map(([name, company], i) => { const s = { ...clone(SHAPES.suppliers), id: uid('sup'), name, company, phone: '0321-000020' + (i + 1) }; state.suppliers.push(s); return s; });
+  const sup = [['Haji Aslam', 'Aslam Oil Traders'], ['Kamran Sheikh', 'Sheikh Autos Wholesale'], ['Zubair Khan', 'Khan Battery House'], ['Naveed Akram', 'Akram Tyre House'], ['Faisal Butt', 'Butt Body Parts'], ['Waqas Ali', 'Ali Car Accessories']].map(([name, company], i) => { const s = { ...clone(SHAPES.suppliers), id: uid('sup'), name, company, phone: '0321-000020' + (i + 1) }; state.suppliers.push(s); return s; });
   const cus = [['Ahmed Raza', 'retail', 'Block C, Model Town'], ['Bilal Motors', 'trade', 'Shop 7, Auto Market'], ['Sana Tariq', 'retail', 'Street 5, Garden Town'], ['Usman Autos', 'trade', 'Shop 21, Auto Market'], ['Hamza Sheikh', 'retail', 'House 40, Johar Town'], ['Farhan Malik', 'retail', 'Cantt'],
-    ['Kashif Mahmood', 'retail', 'Street 12, Samanabad'], ['Ayesha Khan', 'retail', 'Block H, Gulberg'], ['City Car Care', 'trade', 'Main Road, Township'], ['Imran Butt', 'retail', 'Shadman Colony'], ['Zainab Hussain', 'retail', 'Wapda Town'], ['Tahir Rent a Car', 'trade', 'Ferozepur Road'], ['Danish Ashraf', 'retail', 'Iqbal Town'], ['Rabia Saleem', 'retail', 'Askari Housing'], ['Shahid Auto Store', 'trade', 'Bund Road'], ['Adeel Qureshi', 'retail', 'Faisal Town']
-  ].map(([name, type, address], i) => { const c = { ...clone(SHAPES.customers), id: uid('cus'), name, type, phone: '0333-00003' + pad(i + 1), address, createdAt: at(32, 10) }; state.customers.push(c); return c; });
+    ['Kashif Mahmood', 'retail', 'Street 12, Samanabad'], ['Ayesha Khan', 'retail', 'Block H, Gulberg'], ['City Car Care', 'trade', 'Main Road, Township'], ['Imran Butt', 'retail', 'Shadman Colony'], ['Zainab Hussain', 'retail', 'Wapda Town'], ['Tahir Rent a Car', 'trade', 'Ferozepur Road'], ['Danish Ashraf', 'retail', 'Iqbal Town'], ['Rabia Saleem', 'retail', 'Askari Housing'], ['Shahid Auto Store', 'trade', 'Bund Road'], ['Adeel Qureshi', 'retail', 'Faisal Town'],
+    ['Nadeem Akhtar', 'retail', 'Sabzazar'], ['Khokhar Autos', 'trade', 'Shop 3, Multan Road'], ['Hina Javed', 'retail', 'Valencia Town'], ['Rehman Spare Parts', 'trade', 'Shop 14, Auto Market'], ['Junaid Iqbal', 'retail', 'Allama Iqbal Road'], ['Mehwish Anwar', 'retail', 'Block K, DHA'], ['Star Taxi Service', 'trade', 'Railway Road'], ['Omer Farooq', 'retail', 'Green Town'],
+    ['Saad Nawaz', 'retail', 'Canal View'], ['Kamran Workshop', 'trade', 'Link Road'], ['Maria Yousaf', 'retail', 'Muslim Town'], ['Asif Mehmood', 'retail', 'Shalimar'], ['Shine Car Wash', 'trade', 'College Road'], ['Waleed Anjum', 'retail', 'Paragon City'], ['Iqra Shahid', 'retail', 'Mughalpura'], ['Rashid Ali', 'retail', 'Baghbanpura']
+  ].map(([name, type, address], i) => { const c = { ...clone(SHAPES.customers), id: uid('cus'), name, type, phone: '0333-00003' + pad(i + 1), address, createdAt: at(SAMPLE_DAYS, 9, 30) }; state.customers.push(c); return c; });
 
   const sell = (cust, list, method, ts) => {
-    const c = newCart({ taxPct: 0, customerId: cust ? cust.id : '', lines: list.map(([k, qty = 1]) => partLine(P(k), { qty, cust })) }), amount = computeTotals(c, c.lines).total;
+    const c = newCart({ taxPct: 0, customerId: cust ? cust.id : '', lines: list.map(([k, qty = 1]) => partLine(P(k), { qty, cust })) });
+    if (computeTotals(c, c.lines).total > 6000 && rnd() < .25) c.discVal = 100 * (1 + Math.floor(rnd() * 4));   // a little off on bigger bills
+    const amount = computeTotals(c, c.lines).total;
     return commitOrder(c, { payments: [{ method, amount }], payMethod: method, tendered: amount, ts });
   };
   const enough = list => list.every(([k, q = 1]) => P(k).qty >= q), method = () => { const x = rnd(); return x < .66 ? 'Cash' : x < .88 ? 'Bank/QR' : 'Card'; };
 
   /* What people usually buy together, small walk-in items, big items, and what other shops take in bulk */
   const SETS = [[['OIL-002'], ['FLT-001']], [['OIL-004'], ['FLT-003']], [['OIL-001'], ['FLT-002']], [['OIL-003'], ['FLT-003'], ['FLT-006']], [['BRK-001'], ['FLU-001']], [['BRK-002'], ['FLU-001']], [['BRK-003']], [['BRK-001'], ['BRK-004']], [['BRK-006'], ['FLU-001']], [['IGN-001', 4], ['FLT-009']], [['IGN-002', 4]], [['SUS-003', 2]], [['SUS-004', 2], ['SUS-002', 2]], [['SUS-001', 2]], [['SUS-005', 2]], [['SUS-007'], ['SUS-003', 2]],
-    [['COO-003'], ['FLU-002', 4]], [['COO-005'], ['FLU-002', 2]], [['COO-006'], ['FLU-002', 2]], [['BLT-001']], [['FLT-007'], ['FLT-004']], [['ELE-005']], [['ENG-002'], ['ENG-005']], [['ENG-001']], [['CLU-001']], [['SUS-009', 2]]];
-  const WALK = ['WIP-001', 'WIP-002', 'WIP-003', 'CAR-001', 'CAR-002', 'CAR-003', 'CAR-004', 'CAR-006', 'CAR-007', 'FLU-001', 'FLU-002', 'FLU-005', 'ELE-001', 'ELE-002', 'ELE-003', 'ELE-006', 'ELE-008', 'FLT-001', 'FLT-002', 'FLT-003', 'FLT-010', 'FLT-011', 'OIL-002', 'OIL-003', 'OIL-004', 'OIL-007', 'TYR-004', 'TYR-005', 'CLU-002', 'BLT-002', 'IGN-001'];
-  const BIG = [['BAT-001'], ['BAT-002'], ['TYR-001', 2], ['TYR-002', 2], ['TYR-003', 2], ['CAR-005'], ['CAR-008'], ['OIL-001'], ['IGN-003'], ['ELE-004']];
-  const TRADE = [['OIL-002', 3], ['OIL-003', 4], ['OIL-004', 3], ['FLT-001', 6], ['FLT-003', 8], ['FLT-002', 5], ['IGN-001', 12], ['BRK-001', 2], ['BRK-003', 2], ['BRK-006', 2], ['SUS-002', 2], ['SUS-004', 2], ['ELE-006', 15], ['FLU-002', 6], ['OIL-007', 8], ['ENG-005', 4]];
+    [['COO-003'], ['FLU-002', 4]], [['COO-005'], ['FLU-002', 2]], [['COO-006'], ['FLU-002', 2]], [['BLT-001']], [['FLT-007'], ['FLT-004']], [['ELE-005']], [['ENG-002'], ['ENG-005']], [['ENG-001']], [['CLU-001']], [['SUS-009', 2]],
+    [['OIL-009'], ['FLT-003']], [['OIL-010'], ['FLT-003'], ['FLT-006']], [['OIL-001'], ['FLT-013'], ['FLT-014']], [['OIL-006'], ['FLT-018']], [['OIL-009'], ['FLT-001'], ['FLT-015']], [['BRK-010'], ['FLU-008']], [['BRK-011'], ['FLU-001']], [['BRK-013', 2], ['BRK-002']], [['BRK-012', 2], ['BRK-006']], [['IGN-006', 3]], [['IGN-007']], [['SUS-011', 2]], [['SUS-012', 2], ['SUS-013', 2]], [['SUS-014', 2]], [['SUS-015', 2]], [['SUS-016'], ['SUS-017']],
+    [['BLT-004']], [['COO-007'], ['FLU-007']], [['COO-008'], ['COO-005'], ['FLU-007']], [['CLU-004'], ['CLU-002']], [['CLU-003'], ['CLU-005']], [['ENG-006'], ['ENG-005']], [['ENG-007'], ['ENG-006']], [['ENG-008']], [['BOD-001']], [['BOD-003']], [['BOD-004', 2]], [['ACP-001', 2]], [['ACP-003'], ['ACP-001', 2]], [['ACP-004']], [['ACP-005'], ['ACP-001', 2]], [['ELE-016']], [['OIL-011']]];
+  const WALK = ['WIP-001', 'WIP-002', 'WIP-003', 'CAR-001', 'CAR-002', 'CAR-003', 'CAR-004', 'CAR-006', 'CAR-007', 'FLU-001', 'FLU-002', 'FLU-005', 'ELE-001', 'ELE-002', 'ELE-003', 'ELE-006', 'ELE-008', 'FLT-001', 'FLT-002', 'FLT-003', 'FLT-010', 'FLT-011', 'OIL-002', 'OIL-003', 'OIL-004', 'OIL-007', 'TYR-004', 'TYR-005', 'CLU-002', 'BLT-002', 'IGN-001', 'FLU-007', 'FLU-008', 'FLU-009', 'FLT-016', 'FLT-017', 'ELE-012', 'ELE-014', 'ELE-015', 'WIP-004', 'WIP-005', 'CAR-009', 'CAR-010', 'CAR-013', 'CAR-014', 'CAR-015', 'CAR-016', 'BOD-002', 'BOD-006', 'BOD-007', 'ENG-009', 'TYR-008', 'BLT-005', 'ACP-001'];
+  const BIG = [['BAT-001'], ['BAT-002'], ['TYR-001', 2], ['TYR-002', 2], ['TYR-003', 2], ['CAR-005'], ['CAR-008'], ['OIL-001'], ['IGN-003'], ['ELE-004'], ['BAT-004'], ['BAT-005'], ['TYR-006', 2], ['TYR-007', 2], ['CAR-011'], ['CAR-012'], ['ELE-011'], ['ELE-013'], ['BOD-005']];
+  const TRADE = [['OIL-002', 3], ['OIL-003', 4], ['OIL-004', 3], ['FLT-001', 6], ['FLT-003', 8], ['FLT-002', 5], ['IGN-001', 12], ['BRK-001', 2], ['BRK-003', 2], ['BRK-006', 2], ['SUS-002', 2], ['SUS-004', 2], ['ELE-006', 15], ['FLU-002', 6], ['OIL-007', 8], ['ENG-005', 4], ['OIL-010', 3], ['FLT-016', 6], ['FLT-013', 4], ['BRK-012', 4], ['SUS-012', 4], ['SUS-013', 4], ['ELE-012', 10], ['BOD-006', 10], ['ACP-001', 6], ['FLU-008', 5], ['TYR-008', 12], ['BRK-010', 2]];
   const traders = cus.filter(c => c.type === 'trade'), known = cus.filter(c => c.type !== 'trade');
-  for (let day = 31; day >= 1; day--) {
-    const sunday = new Date(at(day, 12)).getDay() === 0, n = sunday ? 3 : 6 + Math.floor(rnd() * 4);
+  for (let day = SAMPLE_DAYS - 1; day >= 1; day--) {
+    const sunday = new Date(at(day, 12)).getDay() === 0, n = sunday ? 4 : 7 + Math.floor(rnd() * 5);
     for (let i = 0; i < n; i++) {
       const ts = at(day, 10 + Math.floor(i * 10 / n), Math.floor(rnd() * 58)), kind = rnd();
-      if (kind < .55) on(ts, () => { const list = (rnd() < .2 ? [pick(BIG)] : some(WALK, 1 + Math.floor(rnd() * 3)).map(k => [k, /IGN-001|ELE-006|TYR-004|FLU-005/.test(k) ? 4 : 1])).filter(a => enough([a])); if (list.length) sell(null, list, method(), ts); });
+      if (kind < .55) on(ts, () => { const list = (rnd() < .2 ? [pick(BIG)] : some(WALK, 1 + Math.floor(rnd() * 3)).map(k => [k, /IGN-001|ELE-006|TYR-004|TYR-008|FLU-005/.test(k) ? 4 : 1])).filter(a => enough([a])); if (list.length) sell(null, list, method(), ts); });
       else if (kind < .85) on(ts, () => { const list = pick(SETS); if (enough(list)) sell(pick(known), list, method(), ts); });
       else on(ts, () => { const list = some(TRADE, 2 + Math.floor(rnd() * 2)).filter(a => enough([a])); if (list.length) sell(pick(traders), list, rnd() < .6 ? 'Bank/QR' : 'Cash', ts); });
     }
     if (day % 6 === 1) on(at(day, 9, 30), () => {
-      const groups = [[], [], []];
-      state.parts.forEach(p => { if (full[p.sku] && !['FLT-005', 'COO-001'].includes(p.sku) && p.qty <= Math.max(p.min, full[p.sku] * .55)) groups[/Oils|Filters/.test(p.category) ? 0 : /Battery/.test(p.category) ? 2 : 1].push({ itemId: p.id, qty: Math.ceil(full[p.sku] - p.qty), cost: p.cost }); });
-      groups.forEach((items, i) => { const total = sum(items, x => x.qty * x.cost); if (items.length) savePurchase({ supplierId: sup[i].id, invoiceNo: ['AOT-', 'SAW-', 'KBH-'][i] + (2200 + (31 - day) * 3 + i), items, method: 'Bank/QR', paid: day === 1 && i === 1 ? Math.floor(total * .6 / 1000) * 1000 : total, ts: at(day, 9, 30), payTs: at(day, 9, 30) }); });
+      const groups = sup.map(() => []), from = c => /Oils|Filters/.test(c) ? 0 : /Battery/.test(c) ? 2 : /Tyres/.test(c) ? 3 : /Body|AC/.test(c) ? 4 : /Accessories/.test(c) ? 5 : 1;
+      state.parts.forEach(p => { if (full[p.sku] && !['FLT-005', 'COO-001'].includes(p.sku) && p.qty <= Math.max(p.min, full[p.sku] * .55)) groups[from(p.category)].push({ itemId: p.id, qty: Math.ceil(full[p.sku] - p.qty), cost: p.cost }); });
+      groups.forEach((items, i) => { const total = sum(items, x => x.qty * x.cost); if (items.length) savePurchase({ supplierId: sup[i].id, invoiceNo: ['AOT-', 'SAW-', 'KBH-', 'ATH-', 'BBP-', 'ACA-'][i] + (2200 + (SAMPLE_DAYS - day) * 3 + i), items, method: 'Bank/QR', paid: day === 1 && (i === 1 || i === 3) ? Math.floor(total * .6 / 1000) * 1000 : total, ts: at(day, 9, 30), payTs: at(day, 9, 30) }); });
     });
     if (day % 3 === 0) on(at(day, 17), () => state.expenses.push({ id: uid('exp'), category: 'Tea & food', amount: 450 + Math.floor(rnd() * 9) * 50, method: 'Cash', ts: at(day, 17), note: '' }));
   }
-  [['Rent', 40000, 'Bank/QR', at(24, 11), 'Shop rent'], ['Internet & phone', 3500, 'Bank/QR', at(20, 12), ''], ['Repairs', 4200, 'Cash', at(16, 15), 'Shop shutter'], ['Salaries', 45000, 'Bank/QR', at(10, 18), 'Counter staff'], ['Electricity', 18400, 'Bank/QR', at(3, 12), 'Monthly bill'], ['Transport', 900, 'Cash', at(1, 10), 'Parts pickup'], ['Tea & food', 650, 'Cash', recent(200), '']].forEach(([category, amount, method, ts, note]) => on(ts, () => state.expenses.push({ id: uid('exp'), category, amount, method, ts, note })));
+  const monthly = [0, 30, 60].flatMap((m, i) => [['Rent', 40000, 'Bank/QR', at(24 + m, 11), 'Shop rent'], ['Internet & phone', 3500, 'Bank/QR', at(20 + m, 12), ''], ['Salaries', 45000, 'Bank/QR', at(10 + m, 18), 'Counter staff'], ['Electricity', [18400, 21700, 24900][i], 'Bank/QR', at(3 + m, 12), 'Monthly bill']]);
+  const trips = [1, 9, 18, 26, 35, 44, 53, 61, 70, 79, 88].map((n, i) => ['Transport', 700 + i % 4 * 200, 'Cash', at(n, 10, 5), 'Parts pickup']);
+  [...monthly, ...trips, ['Repairs', 4200, 'Cash', at(16, 15), 'Shop shutter'], ['Tools', 3600, 'Bank/QR', at(38, 14), 'Battery tester'], ['Repairs', 2500, 'Cash', at(57, 13), 'Counter lights'], ['Other', 1800, 'Cash', at(47, 16), 'Bill books and bags'], ['Other', 2200, 'Cash', at(74, 12), 'Shop board cleaning'], ['Tea & food', 650, 'Cash', recent(200), '']].forEach(([category, amount, method, ts, note]) => on(ts, () => state.expenses.push({ id: uid('exp'), category, amount, method, ts, note })));
 
   /* A few cases worth opening: a return, a refund, a damaged part, and today's sales so far */
-  on(at(7, 9), () => ['BRK-001', 'BRK-002', 'BAT-002', 'ELE-004', 'OIL-002', 'FLT-001', 'FLT-005'].forEach(k => { const p = P(k); if (p.qty <= p.min) moveStock({ itemId: p.id, qty: p.min + 1 - p.qty, type: 'adjustment', note: 'Stock count', ref: 'COUNT', ts: at(7, 9) }); }));
+  on(at(7, 9), () => ['BRK-001', 'BRK-002', 'BAT-002', 'ELE-004', 'OIL-002', 'FLT-001', 'FLT-005', 'OIL-010', 'ACP-001', 'TYR-006', 'BOD-005'].forEach(k => { const p = P(k); if (p.qty <= p.min) moveStock({ itemId: p.id, qty: p.min + 1 - p.qty, type: 'adjustment', note: 'Stock count', ref: 'COUNT', ts: at(7, 9) }); }));
   let back; on(at(4, 13, 15), () => { back = sell(cus[4], [['BRK-002'], ['FLT-005']], 'Cash', at(4, 13, 15)); });
   on(at(3, 11, 30), () => returnItems(back, { [back.items[1].id]: 1 }, { reason: 'Wrong year ordered', ts: at(3, 11, 30) }));
-  on(at(2, 17), () => { const off = sell(null, [['ELE-004']], 'Cash', at(2, 17)); refundOrder(off, { reason: 'Customer changed mind', ts: at(2, 17, 25) }); });
+  [[12, 9, 'BRK-010', 'Did not fit'], [21, 13, 'IGN-007', 'Bought two by mistake'], [33, 16, 'SUS-014', 'Wrong size'], [46, 6, 'BAT-004', 'Wrong size'], [63, 18, 'BLT-004', 'Did not fit'], [81, 24, 'ELE-011', 'Customer changed mind']].forEach(([day, c, sku, reason]) => { let o; on(at(day, 12, 20), () => { if (enough([[sku], ['FLU-001']])) o = sell(cus[c], [[sku], ['FLU-001']], 'Cash', at(day, 12, 20)); }); on(at(day - 1, 16, 10), () => o && returnItems(o, { [o.items[0].id]: 1 }, { reason, ts: at(day - 1, 16, 10) })); });
+  [[19, 'WIP-005', 'Damaged: bent in the box'], [40, 'FLU-007', 'Damaged: bottle leaking'], [66, 'BOD-001', 'Damaged: cracked']].forEach(([day, sku, note]) => on(at(day, 11, 40), () => enough([[sku]]) && moveStock({ itemId: P(sku).id, qty: -1, type: 'wastage', ref: 'LOSS', note, ts: at(day, 11, 40) })));
+  let off; on(at(2, 17), () => { off = sell(null, [['ELE-004']], 'Cash', at(2, 17)); }); on(at(2, 17, 25), () => refundOrder(off, { reason: 'Customer changed mind', ts: at(2, 17, 25) }));
   on(at(2, 12), () => moveStock({ itemId: P('ELE-002').id, qty: -1, type: 'wastage', ref: 'LOSS', note: 'Damaged: broken in the box', ts: at(2, 12) }));
-  [[260, 0, [['OIL-002'], ['FLT-001']], 'Cash'], [210, null, [['WIP-001', 2], ['CAR-001']], 'Cash'], [170, 5, [['BAT-002'], ['ELE-007']], 'Bank/QR'], [120, 1, [['FLT-001', 4], ['IGN-001', 8]], 'Bank/QR'], [75, null, [['OIL-005', 3.5], ['FLU-002', 2]], 'Cash'], [35, 7, [['BRK-001'], ['FLU-001']], 'Card'], [12, null, [['CAR-006'], ['CAR-004', 2]], 'Cash']]
+  [[285, 17, [['OIL-010', 2], ['FLT-003', 4]], 'Bank/QR'], [260, 0, [['OIL-002'], ['FLT-001']], 'Cash'], [235, 21, [['BOD-005']], 'Card'], [190, null, [['CAR-009'], ['CAR-010']], 'Cash'], [145, 24, [['TYR-006', 2], ['TYR-004', 2]], 'Bank/QR'], [95, 28, [['ACP-001', 3]], 'Cash'], [55, null, [['ELE-012', 2], ['ELE-014']], 'Cash'], [210, null, [['WIP-001', 2], ['CAR-001']], 'Cash'], [170, 5, [['BAT-002'], ['ELE-007']], 'Bank/QR'], [120, 1, [['FLT-001', 4], ['IGN-001', 8]], 'Bank/QR'], [75, null, [['OIL-005', 3.5], ['FLU-002', 2]], 'Cash'], [35, 7, [['BRK-001'], ['FLU-001']], 'Card'], [12, null, [['CAR-006'], ['CAR-004', 2]], 'Cash']]
     .forEach(([m, c, list, how]) => on(recent(m), () => { if (enough(list)) sell(c === null ? null : cus[c], list, how, recent(m)); }));
-  for (let day = 7; day >= 1; day--) on(at(day, 21), () => { const from = at(day, 9), to = at(day, 21), data = shiftReport(from, to, 15000), variance = day === 4 ? -50 : 0; state.shifts.push({ id: uid('sh'), openedAt: from, closedAt: to, float: 15000, expected: data.expected, actual: r2(data.expected + variance), variance, data }); });
+  for (let day = 30; day >= 1; day--) on(at(day, 21), () => { const from = at(day, 9), to = at(day, 21), data = shiftReport(from, to, 15000), variance = { 4: -50, 11: 20, 19: -100, 27: 10 }[day] || 0; state.shifts.push({ id: uid('sh'), openedAt: from, closedAt: to, float: 15000, expected: data.expected, actual: r2(data.expected + variance), variance, data }); });
 
   events.map((e, i) => [...e, i]).sort((a, b) => a[0] - b[0] || a[2] - b[2]).forEach(e => e[1]());
+  /* Two bills put aside and three quotations, to open from Saved bills */
+  [[90, 4, [['BRK-002'], ['BRK-014']], 0], [40, null, [['WIP-001', 2], ['WIP-003']], 0], [2900, 16, [['TYR-001', 4], ['TYR-004', 4]], 1], [1500, 19, [['OIL-002', 6], ['FLT-001', 12], ['FLT-002', 6]], 1], [300, 7, [['BAT-002'], ['ELE-007']], 1]].sort((a, b) => b[0] - a[0]).forEach(([m, c, list, quote]) => {
+    const cust = c === null ? null : cus[c];
+    state.held.push({ id: uid('hold'), ts: quote ? now - m * 6e4 : recent(m), label: cust ? cust.name : 'Walk-in customer', no: quote ? 'EST-' + (++state.counters.est) : '', quote: !!quote, cart: newCart({ taxPct: 0, customerId: cust ? cust.id : '', lines: list.map(([k, qty = 1]) => partLine(P(k), { qty, cust })) }) });
+  });
   state.cart = newCart();
 }
 
@@ -931,6 +1033,8 @@ const optList = (list, sel, blank) => (blank !== undefined ? `<option value="">$
 const asOpts = (coll, label = x => x.name) => state[coll].map(x => ({ v: x.id, t: label(x) }));
 const same = list => list.map(x => ({ v: x, t: x }));
 const methodOpts = same(METHODS);
+const contactRow = ph => digits(ph) ? `<div class="flex flex-wrap gap-2 mb-4"><button class="btn btn-line" data-m="call">${icon('phone')}Call ${esc(ph)}</button><button class="btn btn-line" data-m="wa">${icon('message-circle')}WhatsApp</button></div>` : '';
+const contactActs = (ph, name) => ({ call() { callPhone(ph); }, wa() { whatsapp(ph, `Assalam o Alaikum ${name}, this is ${state.settings.brand}. `); } });
 
 /* Declarative form in a modal: fields -> validation -> onSave(values) */
 function fieldHTML(f, v) {
@@ -1030,7 +1134,7 @@ const A = {};  // actions: data-act name -> fn(dataset, element, event)
 const ui = {
   view: 'dashboard', more: 0,
   pos: { q: '', cat: '' }, inv: { q: '', from: '', to: '', status: '' },
-  stock: { tab: 'items', q: '', cat: '', status: '', mvType: '', mvQ: '' }, pur: { tab: 'bills' }, cus: { q: '', show: '' },
+  stock: { tab: 'items', q: '', cat: '', status: '', mvType: '', mvQ: '' }, pur: { tab: 'bills', q: '', from: '', to: '' }, cus: { q: '', show: '' },
   exp: { from: '', to: '', cat: '' }, rep: { tab: 'sales', preset: '7', from: '', to: '' }, z: { counts: {}, actual: '', nextFloat: '' }
 };
 /* Long lists show the first 200 rows and grow on request */
@@ -1055,7 +1159,8 @@ function render() {
   renderShell();
 }
 function renderShell() {
-  const low = lowItems().length, last = state.settings.lastBackup, dark = document.documentElement.dataset.theme === 'dark';
+  const low = lowItems().length, last = state.settings.lastBackup, dark = isDark(), slot = $('#theme-slot');
+  if (!slot.firstChild) slot.innerHTML = themeSwitch('data-act="ui.theme"');
   setHTML($('#nav'), NAV.map(([id, t, ic]) => `<button class="nav-link" data-act="go" data-id="${id}" ${ui.view === id ? 'aria-current="page"' : ''}>${icon(ic, 'w-[18px] h-[18px]')}<span>${t}</span>${id === 'parts' && low ? `<span class="nav-count num">${low} low</span>` : ''}</button>`).join(''));
   $('#side-brand').textContent = state.settings.brand;
   $('#side-user').textContent = auth ? auth.user : ''; $('#logout-btn').hidden = !auth;
@@ -1064,6 +1169,14 @@ function renderShell() {
   $$('[data-act="ui.cost"]').forEach(b => { b.innerHTML = icon(hidden() ? 'eye' : 'eye-off') + (hidden() ? 'Show profit' : 'Hide profit'); b.title = 'Costs and profit on the screen'; });
   const tb = $('#theme-btn'); if (tb) tb.innerHTML = icon(dark ? 'sun' : 'moon') + (dark ? 'Use light colours' : 'Use dark colours');
   tick();
+}
+/* Light and dark colours: the same switch sits in the top bar and on the login */
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+const themeSwitch = attr => `<button type="button" class="theme-sw" role="switch" aria-checked="${isDark()}" aria-label="Dark colours" title="Light or dark colours" ${attr}>${icon('sun')}${icon('moon')}<i></i></button>`;
+function flipTheme() {
+  const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('cartio_theme', t); } catch (e) { /* colour choice is not essential */ }
+  $$('.theme-sw').forEach(b => b.setAttribute('aria-checked', isDark()));
 }
 /* Every mutation ends here: persist, repaint, tell the user */
 function done(msg, kind) { save(); render(); if (msg) toast(msg, kind); }
@@ -1074,13 +1187,14 @@ function tick() {
 }
 
 A.go = d => { if (d.tab && d.id === 'reports') ui.rep.tab = d.tab; go(d.id); };
+A['go.month'] = () => { Object.assign(ui.rep, { tab: 'sales', preset: 'month' }); go('reports'); };
 A['go.low'] = () => { Object.assign(ui.stock, { tab: 'items', status: 'low', q: '', cat: '' }); go('parts'); render(); };
 A['go.due'] = () => { ui.cus.show = 'due'; go('customers'); render(); };
 A['go.open'] = () => { Object.assign(ui.inv, { q: '', from: '', to: '', status: 'Open' }); go('invoices'); render(); };
 A['nav.open'] = () => { document.body.classList.add('nav-open'); $('.nav-link').focus(); };
 A['nav.close'] = () => document.body.classList.remove('nav-open');
 A['ui.more'] = () => { ui.more++; S[ui.view].list ? setHTML($('#list'), S[ui.view].list()) : render(); };
-A['ui.theme'] = () => { const r = document.documentElement.dataset, t = r.theme === 'dark' ? 'light' : 'dark'; r.theme = t; try { localStorage.setItem('cartio_theme', t); } catch (e) { /* colour choice is not essential */ } renderShell(); };
+A['ui.theme'] = () => { flipTheme(); renderShell(); };
 A['ui.cost'] = () => { state.settings.hideCost = !hidden(); save('settings'); ui.view === 'settings' ? renderShell() : render(); toast(hidden() ? 'Costs and profit are hidden' : 'Costs and profit are showing'); };
 
 /* Filters: data-f="inv.q" writes to ui.inv.q and repaints only #list */
@@ -1100,6 +1214,7 @@ function globalSearch(raw) {
   const hits = (list, f, n) => { const out = []; for (let i = list.length - 1; i >= 0 && out.length < n; i--) if (f(list[i])) out.push(list[i]); return out; };
   const html = group('Parts', findParts(raw).slice(0, 6).map(p => row('search.part', p.id, esc([p.name, p.brand].filter(Boolean).join(', ')), `${fmtQty(p.qty)} ${esc(p.unit)}, ${money(p.price)}`)))
     + group('Bills', hits(state.orders, o => has(o.no, o.jobNo, o.customerName, o.phone, digits(o.phone), o.reg), 5).map(o => row('order.view', o.id, `${esc(orderRef(o))}, ${esc(o.customerName)}`, `${money(o.total)} ${orderStatus(o)}`)))
+    + group('Suppliers', hits(state.suppliers, s => has(s.company, s.name, s.phone, digits(s.phone)), 3).map(s => row('sup.ledger', s.id, esc(supName(s)), esc(s.phone))))
     + group('Customers', hits(state.customers, c => has(c.name, c.phone, digits(c.phone)), 4).map(c => row('cus.view', c.id, esc(c.name), esc(c.phone))));
   box.innerHTML = html || '<div class="empty">Nothing matches that search.</div>';
   box.classList.remove('hidden');
@@ -1183,7 +1298,7 @@ S.dashboard = {
     ${stale ? ask(`${s.lastBackup ? `Your last backup was on ${fmtDate(s.lastBackup)}.` : 'You have not saved a backup yet.'} Keep a copy on a USB drive or in your email.`, 'data.export', 'Save a backup now') : ''}
     ${old ? ask(`${plural(old, 'old job card')} ${old === 1 ? 'was' : 'were'} left open. Make the bill or cancel ${old === 1 ? 'it' : 'them'}.`, 'go.open', 'Show') : ''}${debt ? ask(`${money(debt)} of old udhar is still to collect from ${plural(debtors, 'customer')}.`, 'go.due', 'Show') : ''}
     <section class="panel" aria-label="Today"><div><small>Sales today</small><div class="text-[38px] font-bold num leading-none mt-2 wide">${money(t.total)}</div><div class="mt-3 num text-[14px]" style="color:#d5dce7">${plural(t.count, 'bill')}${hidden() ? '' : `, profit on parts ${money(t.profit)}`}</div></div>
-      <div class="cells">${cell('Sales this month', money(month.total), plural(month.count, 'bill'), 'go', 'reports', 'sales')}${cell('Cash in drawer', money(z.expected), `since ${fmtTime(state.shift.openedAt)}`, 'go', 'reports', 'shift')}${hidden() ? cell('Parts in stock', fmtN(state.parts.filter(p => p.qty > 0).length), `of ${plural(state.parts.length, 'part')}`, 'go', 'reports', 'stock') : cell('Value of your stock', money(stockValue()), 'at the price you paid', 'go', 'reports', 'stock')}${cell('Low stock', plural(low.length, 'part'), out ? `${out} finished` : 'None finished', 'go.low')}</div></section>
+      <div class="cells">${cell('Sales this month', money(month.total), plural(month.count, 'bill'), 'go.month')}${cell('Cash in drawer', money(z.expected), `since ${fmtTime(state.shift.openedAt)}`, 'go', 'reports', 'shift')}${hidden() ? cell('Parts in stock', fmtN(state.parts.filter(p => p.qty > 0).length), `of ${plural(state.parts.length, 'part')}`, 'go', 'reports', 'stock') : cell('Value of your stock', money(stockValue()), 'at the price you paid', 'go', 'reports', 'stock')}${cell('Low stock', plural(low.length, 'part'), out ? `${out} finished` : 'None finished', 'go.low')}</div></section>
     <div class="grid xl:grid-cols-3 gap-4 mt-4">
       <section class="card xl:col-span-2 min-w-0"><div class="card-head"><h2>Sales, last 7 days</h2></div>
         <div class="p-4">${weekChart(week)}<details class="mt-2 text-[13px]"><summary class="cursor-pointer font-semibold">Show as a table</summary>${table(['Day', '>Bills', '>Sales', ...(hidden() ? [] : ['>Profit on parts'])], week.map(w => `<tr><td>${fmtDate(w.d)}</td><td class="r">${w.count}</td><td class="r">${money(w.net)}</td>${hidden() ? '' : `<td class="r">${money(w.profit)}</td>`}</tr>`), '')}</details></div></section>
@@ -1546,7 +1661,7 @@ A['print.bill'] = d => printBill(byId('orders', d.id));
    11. PARTS: catalogue, fast entry, stock movements
    ================================================================ */
 const UNITS = ['pcs', 'set', 'pair', 'ltr', 'kg', 'm', 'ft', 'box'];
-const PART_CATS = ['Oils & Fluids', 'Filters', 'Brakes', 'Ignition', 'Battery & Electrical', 'Suspension & Steering', 'Belts & Cooling', 'Clutch', 'Engine', 'Body Parts', 'Tyres', 'Accessories & Care'];
+const PART_CATS = ['Oils & Fluids', 'Filters', 'Brakes', 'Ignition', 'Battery & Electrical', 'Suspension & Steering', 'Belts & Cooling', 'Clutch', 'Engine', 'AC Parts', 'Body & Lights', 'Tyres', 'Accessories & Care'];
 const MV_TYPES = ['purchase', 'sale', 'refund', 'adjustment', 'wastage'];
 const MV_NAME = { purchase: 'Purchase', sale: 'Sale', refund: 'Returned by customer', adjustment: 'Stock fixed', wastage: 'Damaged or lost' };
 const newest = list => list.map((m, i) => [m, i]).sort((a, b) => b[0].ts - a[0].ts || b[1] - a[1]).map(x => x[0]);
@@ -1572,7 +1687,7 @@ S.parts = {
       const box = (p, k, w = 92) => `<td class="r"><input class="input input-sm num text-right" style="width:${w}px" type="number" min="0" step="any" data-fe="${k}" data-id="${p.id}" value="${num(p[k]) || (k === 'qty' ? p.qty : '')}" aria-label="${k} of ${esc(p.name)}"></td>`;
       return table(['Part', 'Rack', ...(hidden() ? [] : ['>Cost']), '>Sale price', '>Wholesale price', '>In stock', '>Warn me at'], limited(r, p => `<tr><td><div class="font-semibold">${esc(p.name)}</div><div class="text-xs text-ink2">${esc([p.brand, p.sku].filter(Boolean).join(' · '))}</div></td><td><input class="input input-sm" style="width:74px" data-fe="rack" data-id="${p.id}" value="${esc(p.rack)}" aria-label="Rack of ${esc(p.name)}"></td>${hidden() ? '' : box(p, 'cost')}${box(p, 'price')}${box(p, 'trade')}${box(p, 'qty', 80)}${box(p, 'min', 80)}</tr>`), 'No parts match.') + moreBar(r.length);
     }
-    return (f.status === 'low' && r.length ? `<div class="px-3 pt-3"><button class="btn btn-line" data-act="parts.reorder">${icon('printer')}Print order list</button></div>` : '') + table(['Part', '~Rack', '>In stock', ...(hidden() ? [] : ['~>Cost']), '>Sale price', '~Status', '~'], limited(r, p => `<tr><td><button class="link text-left" data-act="stock.history" data-id="${p.id}">${esc(p.name)}</button>${p.brand ? ` <span class="text-ink2">${esc(p.brand)}</span>` : ''}<div class="text-xs text-ink2">${esc([p.sku, p.oem ? 'OEM ' + p.oem : '', p.fits].filter(Boolean).join(' · '))}</div></td><td>${esc(p.rack)}</td><td class="r font-semibold ${p.qty <= 0 ? 'text-bad' : p.min > 0 && p.qty <= p.min ? 'text-warn' : ''}">${fmtQty(p.qty)} ${esc(p.unit)}</td>${hidden() ? '' : `<td class="r">${money(p.cost)}</td>`}<td class="r">${p.price ? money(p.price) : '<span class="text-warn font-medium">Not set</span>'}</td><td>${badge(stockStatus(p))}</td><td>${rowBtns(rowBtn('stock.restock', p.id, 'Add stock', 'of ' + p.name), rowBtn('stock.history', p.id, 'Open', p.name))}</td></tr>`), state.parts.length ? 'No parts match.' : 'Your parts list is empty. Add a part, or bring your list from Excel.') + moreBar(r.length);
+    return (f.status === 'low' && r.length ? `<div class="flex flex-wrap gap-2 px-3 pt-3"><button class="btn btn-line" data-act="parts.order">${icon('message-circle')}Send order on WhatsApp</button><button class="btn btn-line" data-act="parts.reorder">${icon('printer')}Print order list</button></div>` : '') + table(['Part', '~Rack', '>In stock', ...(hidden() ? [] : ['~>Cost']), '>Sale price', '~Status', '~'], limited(r, p => `<tr><td><button class="link text-left" data-act="stock.history" data-id="${p.id}">${esc(p.name)}</button>${p.brand ? ` <span class="text-ink2">${esc(p.brand)}</span>` : ''}<div class="text-xs text-ink2">${esc([p.sku, p.oem ? 'OEM ' + p.oem : '', p.fits].filter(Boolean).join(' · '))}</div></td><td>${esc(p.rack)}</td><td class="r font-semibold ${p.qty <= 0 ? 'text-bad' : p.min > 0 && p.qty <= p.min ? 'text-warn' : ''}">${fmtQty(p.qty)} ${esc(p.unit)}</td>${hidden() ? '' : `<td class="r">${money(p.cost)}</td>`}<td class="r">${p.price ? money(p.price) : '<span class="text-warn font-medium">Not set</span>'}</td><td>${badge(stockStatus(p))}</td><td>${rowBtns(rowBtn('stock.restock', p.id, 'Add stock', 'of ' + p.name), rowBtn('stock.history', p.id, 'Open', p.name))}</td></tr>`), state.parts.length ? 'No parts match.' : 'Your parts list is empty. Add a part, or bring your list from Excel.') + moreBar(r.length);
   }
 };
 A['stock.tab'] = d => { ui.stock.tab = d.id; ui.more = 0; render(); };
@@ -1636,11 +1751,18 @@ function partPicker(cb, addText) {
 A['stock.history'] = d => {
   const p = byId('parts', d.id); if (!p) return; const rows = newest(state.stock_movements.filter(m => m.itemId === d.id));
   openModal({ title: p.name, subtitle: [p.brand, p.sku, p.fits, p.rack && 'rack ' + p.rack].filter(Boolean).join(', '), size: 'lg', body: `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">${[['In stock', `${fmtQty(p.qty)} ${esc(p.unit)}`], ['Sale price', money(p.price)], hidden() ? ['Wholesale price', money(p.trade || p.price)] : ['Cost', money(p.cost)], ['Sold so far', fmtQty(-sum(rows.filter(m => m.type === 'sale' || m.type === 'refund'), m => m.qty))]].map(([l, v]) => `<div class="rounded-lg bg-sub px-3 py-2"><div class="text-xs text-ink2">${l}</div><b class="num text-[16px]">${v}</b></div>`).join('')}</div><h3 class="font-semibold mb-2">Stock history</h3>` + table(MV_HEADS(), rows.slice(0, 200).map(m => mvRow(m)), 'Nothing here yet.'),
-    footer: `<button class="btn btn-line !text-bad sm:mr-auto" data-m="del">${icon('trash-2')}Delete</button><button class="btn btn-line" data-m="loss">Damaged or lost</button><button class="btn btn-line" data-m="fix">Fix stock</button><button class="btn btn-line" data-m="edit">${icon('pencil')}Edit</button><button class="btn btn-primary" data-m="restock">${icon('package-plus')}Add stock</button>`,
-    handlers: { del(b, m) { m.close(); A['parts.del'](d); }, loss(b, m) { m.close(); A['stock.loss'](d); }, fix(b, m) { m.close(); A['stock.adjust'](d); }, edit(b, m) { m.close(); partForm(p); }, restock(b, m) { m.close(); A['stock.restock'](d); } } });
+    footer: `<button class="btn btn-line !text-bad sm:mr-auto" data-m="del">${icon('trash-2')}Delete</button><button class="btn btn-line" data-m="label">${icon('tag')}Print label</button><button class="btn btn-line" data-m="loss">Damaged or lost</button><button class="btn btn-line" data-m="fix">Fix stock</button><button class="btn btn-line" data-m="edit">${icon('pencil')}Edit</button><button class="btn btn-primary" data-m="restock">${icon('package-plus')}Add stock</button>`,
+    handlers: { del(b, m) { m.close(); A['parts.del'](d); }, label(b, m) { m.close(); labelForm(p); }, loss(b, m) { m.close(); A['stock.loss'](d); }, fix(b, m) { m.close(); A['stock.adjust'](d); }, edit(b, m) { m.close(); partForm(p); }, restock(b, m) { m.close(); A['stock.restock'](d); } } });
 };
 A['stock.restock'] = d => purchaseModal([byId('parts', d.id)]);
 A['parts.reorder'] = () => printReorder(lowItems());
+const orderQty = p => Math.max(1, Math.ceil(p.min * 2 - p.qty));      // enough to be back at twice the warning level
+/* WhatsApp asks which supplier to send it to */
+A['parts.order'] = () => {
+  const low = lowItems(), list = low.slice(0, 60), s = state.settings; if (!low.length) return toast('No part is low in stock.', 'warn');
+  window.open('https://wa.me/?text=' + encodeURIComponent(['Assalam o Alaikum, please send these parts:', '', ...list.map((p, i) => `${i + 1}. ${[p.name, p.brand].filter(Boolean).join(', ')}: ${fmtQty(orderQty(p))} ${p.unit}`), '', [s.brand, s.phone].filter(Boolean).join(', ')].join('\n')), '_blank', 'noopener');
+  if (low.length > 60) toast(`The message has the first 60 of ${low.length} parts. Print the list to get all of them.`, 'warn');
+};
 
 /* ---- Import a parts list from Excel (CSV) ---- */
 const IMPORT_COLS = [['sku', 'Part No', ['partno', 'partnumber', 'sku', 'code', 'itemcode']], ['name', 'Name', ['name', 'partname', 'item', 'itemname', 'description', 'product']], ['brand', 'Brand', ['brand', 'make', 'company']], ['category', 'Category', ['category', 'group', 'type']], ['fits', 'Fits', ['fits', 'car', 'cars', 'vehicle', 'model', 'fitment']], ['oem', 'OEM No', ['oemno', 'oem', 'oemnumber']], ['barcode', 'Barcode', ['barcode', 'ean', 'upc']], ['rack', 'Rack', ['rack', 'shelf', 'location', 'bin']], ['unit', 'Unit', ['unit', 'uom']], ['cost', 'Cost', ['cost', 'costprice', 'purchaseprice', 'buying', 'purchaserate']], ['price', 'Sale Price', ['saleprice', 'price', 'retail', 'retailprice', 'sellingprice', 'rate', 'salerate']], ['trade', 'Wholesale Price', ['tradeprice', 'trade', 'wholesale', 'wholesaleprice']], ['qty', 'Stock', ['stock', 'qty', 'quantity', 'instock', 'balance']], ['min', 'Minimum', ['minimum', 'min', 'reorder', 'reorderlevel', 'minstock']], ['warranty', 'Warranty', ['warranty']]];
@@ -1691,10 +1813,15 @@ A['parts.import'] = () => {
 const supName = s => s ? s.company || s.name : 'Deleted supplier';
 S.purchases = {
   html() {
-    const t = ui.pur.tab, list = [...state.purchases].sort((a, b) => b.ts - a.ts);
-    return page(pageHead('Purchases', `${money(sum(state.suppliers, s => Math.max(0, supplierBalance(s))))} to pay suppliers`, `<button class="btn btn-line" data-act="sup.edit" data-id="">${icon('user-plus')}Add supplier</button><button class="btn btn-primary" data-act="pur.new">${icon('plus')}New purchase</button>`)
-      + seg('pur.tab', [['bills', 'All purchases'], ['suppliers', 'Suppliers']], t) + `<section class="card mt-3">${t === 'bills' ? table(['No.', 'Date', 'Supplier', '~Their bill no.', '>Total', '~>You still owe', '~Status', '~'], limited(list, p => { const due = r2(p.total - p.paid); return `<tr><td class="whitespace-nowrap"><button class="link" data-act="pur.view" data-id="${p.id}">${esc(p.no)}</button></td><td class="whitespace-nowrap">${fmtDate(p.ts)}</td><td>${esc(supName(byId('suppliers', p.supplierId)))}</td><td>${esc(p.invoiceNo)}</td><td class="r">${money(p.total)}${due ? `<div class="sm:hidden text-xs font-semibold text-bad">${money(due)} due</div>` : ''}</td><td class="r">${due ? `<b>${money(due)}</b>` : ''}</td><td>${badge(due <= 0 ? 'Paid' : p.paid ? 'Partial' : 'Unpaid')}</td><td>${rowBtns(rowBtn('pur.view', p.id, 'Open', p.no))}</td></tr>`; }), 'No purchases yet. Add one when stock arrives.') + moreBar(list.length)
-      : table(['Supplier', '~Contact', 'Phone', '~>Bought so far', '>You owe', '~'], state.suppliers.map(s => { const b = supplierBalance(s); return `<tr><td><button class="link" data-act="sup.ledger" data-id="${s.id}">${esc(supName(s))}</button></td><td>${s.name === supName(s) ? '' : esc(s.name)}</td><td class="num">${esc(s.phone)}</td><td class="r">${money(sum(state.purchases.filter(p => p.supplierId === s.id), p => p.total))}</td><td class="r font-semibold ${b > 0 ? 'text-bad' : ''}">${b < 0 ? `They owe ${money(-b)}` : money(b)}</td><td>${rowBtns(b > 0 ? rowBtn('sup.pay', s.id, 'Pay', supName(s)) : '', rowBtn('sup.ledger', s.id, 'Open', supName(s)))}</td></tr>`; }), 'No suppliers yet.')}</section>`);
+    const t = ui.pur.tab;
+    return page(pageHead('Purchases', `${money(sum(state.suppliers, s => Math.max(0, supplierBalance(s))))} to pay suppliers`, `${t === 'bills' ? `<button class="btn btn-line" data-act="csv.purchases">${icon('download')}Excel file</button>` : ''}<button class="btn btn-line" data-act="sup.edit" data-id="">${icon('user-plus')}Add supplier</button><button class="btn btn-primary" data-act="pur.new">${icon('plus')}New purchase</button>`)
+      + seg('pur.tab', [['bills', 'All purchases'], ['suppliers', 'Suppliers']], t) + `<section class="card mt-3">${t === 'bills' ? `<div class="flex flex-wrap gap-2 p-3 border-b border-line"><input type="search" class="input !w-full sm:!w-[290px]" data-f="pur.q" value="${esc(ui.pur.q)}" placeholder="Supplier, bill number or part" aria-label="Search purchases">${dateFilter('pur')}</div>` : ''}<div id="list">${this.list()}</div></section>`);
+  },
+  rows() { const f = ui.pur, t = tokens(f.q); return state.purchases.filter(p => { if (!inRange(p.ts, f.from, f.to)) return false; const s = byId('suppliers', p.supplierId), h = [p.no, p.invoiceNo, supName(s), s && s.name, ...p.items.map(i => i.name)].join(' ').toLowerCase(); return t.every(x => h.includes(x)); }).sort((a, b) => b.ts - a.ts); },
+  list() {
+    const list = this.rows();
+    return ui.pur.tab === 'bills' ? table(['No.', 'Date', 'Supplier', '~Their bill no.', '>Total', '~>You still owe', '~Status', '~'], limited(list, p => { const due = r2(p.total - p.paid); return `<tr><td class="whitespace-nowrap"><button class="link" data-act="pur.view" data-id="${p.id}">${esc(p.no)}</button></td><td class="whitespace-nowrap">${fmtDate(p.ts)}</td><td>${esc(supName(byId('suppliers', p.supplierId)))}</td><td>${esc(p.invoiceNo)}</td><td class="r">${money(p.total)}${due ? `<div class="sm:hidden text-xs font-semibold text-bad">${money(due)} due</div>` : ''}</td><td class="r">${due ? `<b>${money(due)}</b>` : ''}</td><td>${badge(due <= 0 ? 'Paid' : p.paid ? 'Partial' : 'Unpaid')}</td><td>${rowBtns(rowBtn('pur.view', p.id, 'Open', p.no))}</td></tr>`; }), state.purchases.length ? 'No purchases match.' : 'No purchases yet. Add one when stock arrives.') + moreBar(list.length)
+      : table(['Supplier', '~Contact', 'Phone', '~>Bought so far', '>You owe', '~'], state.suppliers.map(s => { const b = supplierBalance(s); return `<tr><td><button class="link" data-act="sup.ledger" data-id="${s.id}">${esc(supName(s))}</button></td><td>${s.name === supName(s) ? '' : esc(s.name)}</td><td class="num">${esc(s.phone)}</td><td class="r">${money(sum(state.purchases.filter(p => p.supplierId === s.id), p => p.total))}</td><td class="r font-semibold ${b > 0 ? 'text-bad' : ''}">${b < 0 ? `They owe ${money(-b)}` : money(b)}</td><td>${rowBtns(b > 0 ? rowBtn('sup.pay', s.id, 'Pay', supName(s)) : '', rowBtn('sup.ledger', s.id, 'Open', supName(s)))}</td></tr>`; }), 'No suppliers yet.');
   }
 };
 A['pur.tab'] = d => { ui.pur.tab = d.id; ui.more = 0; render(); };
@@ -1744,7 +1871,7 @@ A['sup.pay'] = d => { const s = byId('suppliers', d.id), b = supplierBalance(s);
 A['sup.ledger'] = d => {
   const s = byId('suppliers', d.id), rows = [...state.purchases.filter(p => p.supplierId === s.id).map(p => ({ ts: p.ts, t: `Purchase ${p.no}`, sub: p.invoiceNo ? 'Bill ' + p.invoiceNo : '', add: p.total, less: 0 })), ...state.payments.filter(p => p.supplierId === s.id).map(p => ({ ts: p.ts, seq: 1, t: p.method === 'Return' ? 'Parts sent back' : `Paid, ${p.method}`, sub: [p.ref, p.note].filter(Boolean).join(', '), add: 0, less: p.amount }))].sort((a, b) => a.ts - b.ts || (a.seq || 0) - (b.seq || 0));
   let bal = s.opening; const b = supplierBalance(s);
-  openModal({ title: `${supName(s)}, account`, subtitle: [s.name, s.phone].filter(Boolean).join(', '), size: 'lg', body: `<div class="rounded-lg bg-sub px-4 py-2 mb-4">${kv(b < 0 ? 'They owe you' : 'You owe', `<b class="text-[18px]">${money(Math.abs(b))}</b>`)}</div>` + table(['Date', 'Details', '>Purchase', '>Paid', '>Balance'], [...(s.opening ? [`<tr><td></td><td>What you owed before</td><td class="r"></td><td class="r"></td><td class="r">${money(s.opening)}</td></tr>`] : []), ...rows.map(r => { bal = r2(bal + r.add - r.less); return `<tr><td class="whitespace-nowrap">${fmtDate(r.ts)}</td><td>${esc(r.t)}${r.sub ? `<div class="text-xs text-ink2">${esc(r.sub)}</div>` : ''}</td><td class="r">${r.add ? money(r.add) : ''}</td><td class="r">${r.less ? money(r.less) : ''}</td><td class="r font-semibold">${money(bal)}</td></tr>`; })], 'No purchases yet.'), footer: `<button class="btn btn-line !text-bad sm:mr-auto" data-m="del">${icon('trash-2')}Delete</button><button class="btn btn-line" data-m="edit">${icon('pencil')}Edit</button>${b > 0 ? `<button class="btn btn-primary" data-m="pay">${icon('hand-coins')}Pay supplier</button>` : ''}`, handlers: { del(x, m) { m.close(); A['sup.del'](d); }, edit(x, m) { m.close(); supplierForm(s); }, pay(x, m) { m.close(); A['sup.pay'](d); } } });
+  openModal({ title: `${supName(s)}, account`, subtitle: [s.name, s.phone].filter(Boolean).join(', '), size: 'lg', body: contactRow(s.phone) + `<div class="rounded-lg bg-sub px-4 py-2 mb-4">${kv(b < 0 ? 'They owe you' : 'You owe', `<b class="text-[18px]">${money(Math.abs(b))}</b>`)}</div>` + table(['Date', 'Details', '>Purchase', '>Paid', '>Balance'], [...(s.opening ? [`<tr><td></td><td>What you owed before</td><td class="r"></td><td class="r"></td><td class="r">${money(s.opening)}</td></tr>`] : []), ...rows.map(r => { bal = r2(bal + r.add - r.less); return `<tr><td class="whitespace-nowrap">${fmtDate(r.ts)}</td><td>${esc(r.t)}${r.sub ? `<div class="text-xs text-ink2">${esc(r.sub)}</div>` : ''}</td><td class="r">${r.add ? money(r.add) : ''}</td><td class="r">${r.less ? money(r.less) : ''}</td><td class="r font-semibold">${money(bal)}</td></tr>`; })], 'No purchases yet.'), footer: `<button class="btn btn-line !text-bad sm:mr-auto" data-m="del">${icon('trash-2')}Delete</button><button class="btn btn-line" data-m="edit">${icon('pencil')}Edit</button>${b > 0 ? `<button class="btn btn-primary" data-m="pay">${icon('hand-coins')}Pay supplier</button>` : ''}`, handlers: { ...contactActs(s.phone, s.name), del(x, m) { m.close(); A['sup.del'](d); }, edit(x, m) { m.close(); supplierForm(s); }, pay(x, m) { m.close(); A['sup.pay'](d); } } });
 };
 A['sup.del'] = d => { const s = byId('suppliers', d.id); if (state.purchases.some(p => p.supplierId === s.id) || supplierBalance(s)) return toast(`${supName(s)} has purchases or a balance, so the record must stay.`, 'warn'); confirmModal({ title: `Delete ${supName(s)}?`, message: 'This cannot be undone.', confirmText: 'Delete supplier', onOk() { state.suppliers = state.suppliers.filter(x => x !== s); done('Supplier deleted'); } }); };
 
@@ -1790,10 +1917,10 @@ A['cus.view'] = d => {
   const t = customerTotals(c.id), list = state.orders.filter(o => o.customerId === c.id && o.closedAt).sort((a, b) => b.closedAt - a.closedAt);
   openModal({
     title: c.name, subtitle: [c.phone, c.address, c.type === 'trade' ? 'wholesale price' : ''].filter(Boolean).join(', '), size: 'lg',
-    body: `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">${[['Bills', fmtN(list.length)], ['Total bought', money(t.billed)], ['Last visit', t.last ? fmtDate(t.last) : 'Never']].map(([l, v]) => `<div class="rounded-lg bg-sub px-3 py-2"><div class="text-xs text-ink2">${l}</div><b class="num text-[17px]">${v}</b></div>`).join('')}</div>${t.due > 0 ? note(`Old udhar still to collect: <b>${money(t.due)}</b>`) : ''}`
+    body: contactRow(c.phone) + `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">${[['Bills', fmtN(list.length)], ['Total bought', money(t.billed)], ['Last visit', t.last ? fmtDate(t.last) : 'Never']].map(([l, v]) => `<div class="rounded-lg bg-sub px-3 py-2"><div class="text-xs text-ink2">${l}</div><b class="num text-[17px]">${v}</b></div>`).join('')}</div>${t.due > 0 ? note(`Old udhar still to collect: <b>${money(t.due)}</b>`) : ''}`
       + table(['Bill', 'Date', 'Items', '>Total', 'Status'], list.slice(0, 200).map(o => `<tr><td class="whitespace-nowrap"><button class="link num" data-m="order" data-id="${o.id}">${esc(o.no)}</button></td><td class="whitespace-nowrap">${fmtDate(o.closedAt)}</td><td class="text-[13px]">${esc(o.items.map(l => (l.qty !== 1 ? fmtQty(l.qty) + ' x ' : '') + l.name).join(', '))}</td><td class="r">${money(o.total - o.retTotal)}</td><td>${badge(orderStatus(o))}</td></tr>`), 'Nothing bought yet.'),
     footer: `<button class="btn btn-line !text-bad sm:mr-auto" data-m="del">${icon('trash-2')}Delete</button><button class="btn btn-line" data-m="edit">${icon('pencil')}Edit</button>${t.due > 0 ? `<button class="btn btn-line" data-m="pay">${icon('hand-coins')}Receive payment</button>` : ''}<button class="btn btn-primary" data-m="sale">${icon('plus')}New bill</button>`,
-    handlers: { order(b, m) { m.close(); A['order.view']({ id: b.dataset.id }); }, del(b, m) { m.close(); A['cus.del'](d); }, edit(b, m) { m.close(); customerForm(c); }, pay(b, m) { m.close(); A['cus.pay'](d); }, sale(b, m) { m.close(); startCart(newCart({ customerId: c.id })); } }
+    handlers: { ...contactActs(c.phone, c.name), order(b, m) { m.close(); A['order.view']({ id: b.dataset.id }); }, del(b, m) { m.close(); A['cus.del'](d); }, edit(b, m) { m.close(); customerForm(c); }, pay(b, m) { m.close(); A['cus.pay'](d); }, sale(b, m) { m.close(); startCart(newCart({ customerId: c.id })); } }
   });
 };
 
@@ -1854,8 +1981,10 @@ S.reports = {
     return this.range() + `<div class="grid sm:grid-cols-2 ${hidden() ? 'xl:grid-cols-3' : 'xl:grid-cols-4'} gap-4 mb-4">${tiles.join('')}</div><div class="grid lg:grid-cols-2 gap-4 items-start">
       <section class="card min-w-0"><div class="card-head"><h2>Best sellers</h2></div>${table(['Part', '>Sold', '>Sales', ...(hidden() ? [] : ['>Profit'])], d.top.slice(0, 15).map(x => `<tr><td><div class="font-semibold">${esc(x.name)}</div><div class="text-xs text-ink2">${esc(x.brand)}</div><div class="h-1.5 rounded-full mt-1" style="width:${Math.max(2, x.sales / max * 100)}%;background:var(--c1)"></div></td><td class="r">${fmtQty(x.qty)}</td><td class="r">${money(rs(x.sales))}</td>${hidden() ? '' : `<td class="r">${money(rs(x.sales - x.cogs))}</td>`}</tr>`), 'Nothing sold in this period.')}</section>
       <div class="space-y-4 min-w-0">${box('Money received', d.methods.map(x => kv(x.name, money(x.total), 'px-[18px]')).join(''))}${d.exp.length ? box('Expenses', d.exp.map(([c, v]) => kv(esc(c), money(v), 'px-[18px]')).join('')) : ''}
+        ${d.orders.length ? fold('Day by day', table(['Day', '>Bills', '>Sales', ...(hidden() ? [] : ['>Profit on parts'])], this.days(d).map(x => `<tr><td class="whitespace-nowrap">${fmtDate(x.d)}</td><td class="r">${x.count}</td><td class="r">${money(x.net)}</td>${hidden() ? '' : `<td class="r">${money(x.profit)}</td>`}</tr>`), '')) : ''}
         ${fold('Full calculation', `<div class="py-2">${rows(plRows(d))}<div class="h-4"></div>${rows(otherRows(d))}<p class="px-[18px] pt-3 pb-2 text-[13px] text-ink2">${plural(d.back.count, 'return or refund', 'returns and refunds')} worth ${money(d.back.total)} already taken off.</p></div>`)}</div></div>`;
   },
+  days(d) { const by = new Map(); d.orders.forEach(o => { const k = startOfDay(o.closedAt); by.has(k) ? by.get(k).push(o) : by.set(k, [o]); }); return [...by].sort((a, b) => b[0] - a[0]).slice(0, 400).map(([k, list]) => ({ d: k, ...summarise(list) })); },
   stockRows() { const last = {}; state.stock_movements.forEach(m => { if (m.type === 'sale') last[m.itemId] = Math.max(last[m.itemId] || 0, m.ts); }); return state.parts.map(p => ({ p, val: r2(Math.max(0, p.qty) * p.cost), last: last[p.id] || 0 })).sort((a, b) => b.val - a.val); },
   stock() {
     const r = this.stockRows(), tot = sum(r, x => x.val), sale = sum(r, x => Math.max(0, x.p.qty) * x.p.price), old = addDays(Date.now(), -90), slow = r.filter(x => x.p.qty > 0 && x.last < old);
@@ -1919,6 +2048,7 @@ A['csv.report'] = () => csvOrders(reportData().orders);
 A['csv.stock'] = () => { const cols = IMPORT_COLS.filter(c => !hidden() || c[0] !== 'cost'); exportCSV('parts', cols.map(c => c[1]), state.parts.map(p => cols.map(c => p[c[0]]))); };
 A['csv.moves'] = () => exportCSV('stock-movements', ['Date', 'Time', 'Part', 'Type', 'Change', 'Unit', 'Balance', ...(hidden() ? [] : ['Cost Each']), 'Reference', 'Note'], S.parts.moves().map(m => [dayKey(m.ts), fmtTime(m.ts), m.itemName, MV_NAME[m.type], m.qty, m.unit, m.balance, ...(hidden() ? [] : [m.cost]), m.ref, m.note]));
 A['csv.customers'] = () => { const t = allCustomerTotals(), owing = totalReceivable() > 0; exportCSV('customers', ['Name', 'Phone', 'Type', 'Address', 'NTN', 'Total Bought', ...(owing ? ['Old Udhar'] : []), 'Last Visit'], state.customers.map(c => { const x = t.get(c.id); return [c.name, c.phone, c.type === 'trade' ? 'Wholesale' : 'Normal', c.address, c.ntn, x.billed, ...(owing ? [Math.max(0, x.due)] : []), x.last ? dayKey(x.last) : '']; })); };
+A['csv.purchases'] = () => exportCSV('purchases', ['Purchase No', 'Date', 'Supplier', 'Their Bill No', 'Parts', 'Total', 'Paid', 'Still Owed', 'Note'], S.purchases.rows().map(p => [p.no, dayKey(p.ts), supName(byId('suppliers', p.supplierId)), p.invoiceNo, p.items.map(i => fmtQty(i.qty) + ' x ' + i.name).join('; '), p.total, p.paid, r2(p.total - p.paid), p.note]));
 A['csv.expenses'] = () => exportCSV('expenses', ['Date', 'Category', 'Amount', 'Paid By', 'Note'], S.expenses.rows().map(e => [dayKey(e.ts), e.category, e.amount, e.method, e.note]));
 
 /* ================================================================
@@ -1982,7 +2112,7 @@ function showSetup() {
       <div class="grid sm:grid-cols-2 gap-x-4 gap-y-3 mt-6">${[['brand', 'Shop name'], ['phone', 'Phone', '03XX-XXXXXXX'], ['address', 'Address']].map(([k, l, ph]) => `<div><label class="label" for="su-${k}">${l}</label><input id="su-${k}" class="input" name="${k}" value="${val(k)}" placeholder="${ph || ''}" autocomplete="off"></div>`).join('')}
         <div><label class="label" for="su-float">Cash in the drawer now</label><input id="su-float" class="input num" name="float" type="number" min="0" placeholder="0"></div></div>
       <details class="more mt-4"><summary>Tax details <span class="font-normal text-ink2">(only if you charge GST)</span></summary><div class="grid sm:grid-cols-3 gap-x-4 gap-y-3">${[['ntn', 'NTN'], ['strn', 'STRN']].map(([k, l]) => `<div><label class="label" for="su-${k}">${l}</label><input id="su-${k}" class="input" name="${k}" value="${val(k)}" autocomplete="off"></div>`).join('')}<div><label class="label" for="su-gst">GST % on bills</label><input id="su-gst" class="input num" name="gst" type="number" min="0" max="100" value="${val('gst')}"></div></div></details>
-      <h2 class="font-semibold mt-6 mb-2">How should it start?</h2><div class="grid sm:grid-cols-3 gap-3" id="su-picks">${pick('sample', 'Filled with data', `${CATALOGUE.length} parts with prices, customers and a month of sales.`)}${pick('list', 'Part names only', `${CATALOGUE.length} parts. You add your prices and stock.`)}${pick('empty', 'Empty', 'Type your own parts, or bring them from Excel.')}</div>
+      <h2 class="font-semibold mt-6 mb-2">How should it start?</h2><div class="grid sm:grid-cols-3 gap-3" id="su-picks">${pick('sample', 'Filled with data', `${CATALOGUE.length} parts with prices, customers and three months of sales.`)}${pick('list', 'Part names only', `${CATALOGUE.length} parts. You add your prices and stock.`)}${pick('empty', 'Empty', 'Type your own parts, or bring them from Excel.')}</div>
       <p class="err text-[14px] mt-3" id="su-err"></p>
       <button class="btn btn-cta btn-lg w-full mt-4" type="submit">Open my shop</button>
       <p class="hint text-center mt-2">Everything saved now is erased when you press this.</p><button type="button" class="btn btn-line w-full mt-3" data-su="cancel">Go back</button></form></div>`;
@@ -2095,7 +2225,7 @@ function authScreen(start, brand) {
   return new Promise(resolve => {
     const root = $('#setup-root'); closeAllModals();
     const finish = ok => { live.abort(); root.innerHTML = ''; root.onclick = root.onsubmit = null; syncInert(); resolve(ok); };
-    const frame = inner => { root.innerHTML = `<div class="setup login" role="dialog" aria-modal="true" aria-label="Login">${workshop(brand)}<div class="p-[clamp(22px,4vw,56px)] w-full max-w-[500px] self-center justify-self-center">${inner}</div></div>`; syncInert(); roll = 0; };
+    const frame = inner => { root.innerHTML = `<div class="setup login" role="dialog" aria-modal="true" aria-label="Login">${workshop(brand)}${themeSwitch('data-au="theme"')}<div class="p-[clamp(22px,4vw,56px)] w-full max-w-[500px] self-center justify-self-center">${inner}</div></div>`; syncInert(); roll = 0; };
     const bay = () => $('.bay', root), live = new AbortController(); let roll = 0;
     // the car shuts its lights while a password is typed, and its wheel turns with every key
     const look = () => { const a = document.activeElement; if (bay()) bay().classList.toggle('shut', a.type === 'password' && root.contains(a)); };
@@ -2115,6 +2245,7 @@ function authScreen(start, brand) {
     root.onclick = e => {
       const b = e.target.closest('[data-au]'); if (!b) return; const k = b.dataset.au;
       if (k === 'eye') { const i = $('#au-' + b.dataset.i, root), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.innerHTML = icon(show ? 'eye-off' : 'eye', 'w-[18px] h-[18px]'); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); i.focus(); look(); }
+      if (k === 'theme') flipTheme();
       if (k === 'forgot') draw('reset');
       if (k === 'back') mode === 'reset' ? draw('login') : finish(false);
       if (k === 'saved') finish(true);
@@ -2168,14 +2299,14 @@ function clearSample() {
   state.parts.forEach(p => { p.qty = 0; }); state.cart = newCart(); ui.z = { counts: {}, actual: '', nextFloat: '' }; ui.more = 0;
 }
 A['sample.clear'] = () => confirmModal({ title: 'Remove the examples?', message: `${countText(state)} are in the shop now. The example bills, customers, suppliers and expenses are removed.`, html: '<p class="mt-3">Your parts list and prices stay. Stock goes to zero, so you can type your own count.</p>', confirmText: 'Remove examples', onOk() { clearSample(); ui.stock.tab = 'fast'; go('parts'); done('The examples are gone. Type your prices and stock here'); } });
-/* Example books made before the garage was taken out still have labour and job cards in them. Offer the new ones once. */
+/* The examples in this browser are older than the ones in this file: offer the new ones once */
 function offerNewExamples() {
-  const s = state.settings; if (!s.sample || s.oldKept || !state.services.length) return;
+  const s = state.settings; if (!s.sample || num(s.examples) >= EXAMPLES) return;
   openModal({
-    title: 'New examples without the garage', size: 'sm', body: `<p>The shop now has parts, bills and stock only. The examples you have still show garage work, labour and udhar.</p><p class="mt-3">Load the new parts-only examples? They replace everything in the shop now${store.db ? '. A copy of what you have stays in Settings, under Go back to an earlier day' : ''}.</p>`,
+    title: 'New examples are ready', size: 'sm', body: `<p>There are more examples now: three months of bills, ${CATALOGUE.length} parts and more customers and suppliers.${state.services.length ? ' The ones you have still show garage work, labour and udhar.' : ''}</p><p class="mt-3">Load them? They replace everything in the shop now${store.db ? '. A copy of what you have stays in Settings, under Go back to an earlier day' : ''}.</p>`,
     footer: '<button class="btn btn-line" data-m="keep">Keep what I have</button><button class="btn btn-primary" data-m="load" data-af>Load new examples</button>',
     handlers: {
-      keep(b, m) { s.oldKept = true; save('settings'); m.close(); },
+      keep(b, m) { s.examples = EXAMPLES; save('settings'); m.close(); },
       async load(b, m) {
         b.disabled = true;
         if (store.db) try { await store.put('snap:' + dayKey(Date.now()), state); } catch (e) { b.disabled = false; return toast('A copy could not be saved, so nothing was changed.', 'error'); }
@@ -2242,7 +2373,29 @@ function printQuote(h) {
 const a4Table = (h, rows) => `<table class="items"><thead><tr>${h.map(x => `<th class="${x[0] === '>' ? 'r' : ''}">${x.replace(/^>/, '')}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td class="${h[i][0] === '>' ? 'r' : ''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 function printReorder(list) {
   if (!list.length) return toast('No part is low in stock.', 'warn');
-  printDoc('a4', a4Wrap(a4Head('PARTS TO ORDER', [['Date', fmtDate(Date.now())], ['Parts', list.length]]) + a4Table(['Part', 'Brand', 'Part no.', 'Fits', '>In stock', '>To order'], [...list].sort((a, b) => a.category.localeCompare(b.category)).map(p => [`<b>${esc(p.name)}</b>`, esc(p.brand), esc(p.oem || p.sku), esc(p.fits), `${fmtQty(p.qty)} ${esc(p.unit)}`, `<b>${fmtQty(Math.max(1, Math.ceil(p.min * 2 - p.qty)))} ${esc(p.unit)}</b>`]))), 'Parts-to-order');
+  printDoc('a4', a4Wrap(a4Head('PARTS TO ORDER', [['Date', fmtDate(Date.now())], ['Parts', list.length]]) + a4Table(['Part', 'Brand', 'Part no.', 'Fits', '>In stock', '>To order'], [...list].sort((a, b) => a.category.localeCompare(b.category)).map(p => [`<b>${esc(p.name)}</b>`, esc(p.brand), esc(p.oem || p.sku), esc(p.fits), `${fmtQty(p.qty)} ${esc(p.unit)}`, `<b>${fmtQty(orderQty(p))} ${esc(p.unit)}</b>`]))), 'Parts-to-order');
+}
+/* ---- Price labels. The barcode is Code 128, which every scanner reads; the counter finds the part by it ---- */
+const BARS = '212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232'.match(/.{6}/g);
+function barcode(text, maxMm) {
+  const codes = [104, ...[...text].map(c => c.charCodeAt(0) - 32)], check = codes.reduce((t, c, i) => t + c * (i || 1), 0) % 103, w = [...codes, check].map(c => BARS[c]).join('') + '2331112';
+  let x = 0, bars = ''; [...w].forEach((n, i) => { if (i % 2 === 0) bars += `M${x} 0h${n}v10h-${n}z`; x += +n; });
+  const mm = [.5, .375, .25].find(k => x * k <= maxMm) || maxMm / x;      // whole dots on a receipt printer keep the lines sharp
+  return `<svg viewBox="0 0 ${x} 10" preserveAspectRatio="none" shape-rendering="crispEdges" style="width:${r3(x * mm)}mm;height:12mm"><path d="${bars}"/></svg>`;
+}
+const labelCode = p => p.barcode || p.sku;
+function printLabels(p, count, paper, price) {
+  const one = `<div class="lab"><div class="shop">${esc(state.settings.brand)}</div><div class="nm">${esc([p.name, p.brand].filter(Boolean).join(', '))}</div>${price && p.price ? `<div class="pr">${money(p.price)}</div>` : ''}${barcode(labelCode(p), 60)}<div class="cd">${esc(labelCode(p))}</div></div>`;
+  const pages = []; for (let left = count; left > 0; left -= 24) pages.push(`<div class="sheet">${one.repeat(Math.min(24, left))}</div>`);
+  return paper === 'a4' ? printDoc('a4', pages.join(''), 'Labels') : printDoc('thermal', `<div class="slip">${one.repeat(count)}</div>`, 'Labels');
+}
+function labelForm(p) {
+  if (!/^[ -~]{1,24}$/.test(labelCode(p))) return toast('This part number is too long or has letters a barcode cannot hold. Change it under Edit, More details.', 'warn');
+  formModal({
+    title: `Print label: ${p.name}`, subtitle: 'Scan the label at the counter and the part goes on the bill.', size: 'sm', saveText: 'Print', values: { n: 1, paper: 'slip', price: true },
+    fields: [{ k: 'n', label: 'How many labels', type: 'number', gt: 0, max: 96, maxMsg: 'Print 96 or less at a time.', req: true, auto: true }, { k: 'paper', label: 'Printer', type: 'select', opts: [{ v: 'slip', t: 'Receipt printer (80mm)' }, { v: 'a4', t: 'A4 stickers, 24 on a page' }] }, { k: 'price', label: 'Print the price too', type: 'checkbox', wide: true }],
+    onSave(v) { setTimeout(() => printLabels(p, Math.max(1, Math.round(v.n)), v.paper, v.price), 0); }
+  });
 }
 function printReport(d) {
   const list = rows => rows.map(([l, v, b]) => `<div class="tot" ${b ? 'style="font-weight:700;border-top:1px solid #c5ccd7"' : ''}><span>${l}</span><span>${money(v)}</span></div>`).join('');
